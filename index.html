@@ -4,95 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVELLIX POS</title>
-<meta name="claude:search" content="AVELLIX POS es un sistema de punto de venta e inventario para supermercados con varias sedes. Se vende en caja con lector de código de barras y báscula, se abren y cierran turnos, se cargan facturas de compra, se controlan existencias, traslados, cartera, devoluciones, gastos de caja e informes. Pantallas blancas con barra lateral oscura y acento rojo coral.">
+<meta name="claude:search" content="AVELLIX POS es un sistema de punto de venta e inventario para supermercados con varias sedes, al estilo de los POS de escritorio. Pantalla de facturación con código, grilla de artículos, panel oscuro de atajos de teclado y totales grandes; menú superior de módulos y botones azules numerados de informes. Maneja compras, existencias, traslados, cartera, devoluciones y cierres de caja.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: herramienta de trabajo, clara y rápida, para cajeros y compras
-   IDEA: la caja registradora y el tiquete
-   PICTURE: la caja misma — lista grande de artículos y total enorme
-   COLOUR and TYPE: blanco, tinta #14171f, coral #e0412f para totales y acciones; Manrope
-   LAYOUT: barra lateral de módulos, área de trabajo amplia, atajos de teclado como Starlap */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1115);--card:light-dark(#fff,#181b22);--ink:light-dark(#14171f,#eceef3);--mute:light-dark(#5d6474,#9aa1b1);--line:light-dark(#e2e5ea,#2a2f3a);--acc:#e0412f;--acc2:light-dark(#fde8e5,#3a1d19);--ok:#1f8a4c;--warn:#b7791f;--side:#14171f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: POS de escritorio clásico, como Starlap, pero más limpio y legible
+   IDEA: la ventana de facturación del POS — menú arriba, grilla, panel de atajos oscuro, totales en caja negra
+   PICTURE: la pantalla de facturación con su total gigante en verde sobre negro, como un visor de caja
+   COLOUR and TYPE: gris claro de ventana, azul Starlap #1565c0 en botones, grafito #2f3237 en paneles, verde visor #39e58c; Roboto y Roboto Mono
+   LAYOUT: barra de título, menú superior desplegable, área de trabajo, barra de estado abajo */
+:root{color-scheme:light;--bg:#eceef1;--card:#fff;--ink:#1d2026;--mute:#5f6672;--line:#cfd4db;--acc:#1565c0;--acc2:#e3eefb;--ok:#1b7f45;--warn:#a86a0c;--side:#2f3237;--vis:#39e58c;--bad:#c62828}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;width:100%}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.btn{min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
-.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.s{padding:4px 10px;min-height:32px;font-size:13px}.btn:disabled{opacity:.5;cursor:default}
-h1{font-size:24px;line-height:1.1;margin:0 0 16px}h2{font-size:17px;margin:0 0 10px}
+input,select,textarea{min-height:36px;padding:5px 9px;border:1px solid #b9c0ca;border-radius:3px;background:#fff;font-size:15px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #64a0e8;outline-offset:0;border-color:var(--acc)}button:focus-visible{outline:2px solid #64a0e8}
+.btn{min-height:36px;padding:6px 16px;border:1px solid #b9c0ca;border-radius:3px;background:linear-gradient(#fff,#eef0f3);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#8f98a5}.btn.p{background:var(--acc);border-color:#0d4f9c;color:#fff;box-shadow:inset 0 1px #ffffff30}.btn.p:hover{background:#1259ab}
+.btn.s{padding:3px 10px;min-height:28px;font-size:12.5px}.btn:disabled{opacity:.5;cursor:default}
+h1{font-size:22px;line-height:1.1;margin:0 0 14px;font-weight:500;letter-spacing:.01em;text-transform:uppercase}h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .muted{color:var(--mute)}.r{text-align:right}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:12px;color:var(--mute);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px;box-shadow:0 1px 2px #0000000d}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:middle}
+th{font-size:12px;color:#3b4049;font-weight:500;background:#f1f3f6;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:hover{background:#f6f9fd}
 .scroll{overflow-x:auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 160px}.gap{margin-top:12px}
-label{display:block;font-size:13px;color:var(--mute);font-weight:600}
-.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--acc2);color:var(--acc);white-space:nowrap}.tag.ok{background:light-dark(#e3f5ea,#163222);color:var(--ok)}.tag.w{background:light-dark(#fdf3e1,#3a2c12);color:var(--warn)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.kpi{flex:1 1 150px}.kpi b{display:block;font-size:24px;font-weight:800}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:99;max-width:90vw}
+label{display:block;font-size:12.5px;color:#3b4049;font-weight:500}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11.5px;font-weight:700;background:#fde7e7;color:var(--bad);white-space:nowrap}.tag.ok{background:#e2f4ea;color:var(--ok)}.tag.w{background:#fdf0d9;color:var(--warn)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kpi{flex:1 1 150px}.kpi b{display:block;font-size:22px;font-weight:700}
+#toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 18px;border-radius:4px;display:none;z-index:99;max-width:90vw;box-shadow:0 4px 16px #0004}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{body *{visibility:hidden}#ticket,#ticket *{visibility:visible}#ticket{position:absolute;left:0;top:0;width:72mm;font:12px monospace;color:#000}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset=".55" stop-color="#e8c21a"/><stop offset="1" stop-color="#9c8210"/></linearGradient>
+<symbol id="star" viewBox="0 0 100 100"><path d="M50 4l13.6 29.3 32 3.6-23.8 21.8 6.6 31.6L50 74.2 21.6 90.3l6.6-31.6L4.4 36.9l32-3.6z" fill="url(#gst)" stroke="#8a720a" stroke-width="2"/><path d="M50 4l13.6 29.3L50 50z M95.6 36.9L71.8 58.7 50 50z M78.4 90.3L50 74.2V50z" fill="#fff" opacity=".28"/></symbol></defs></svg>
 
 <style>
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-#login .card{width:min(400px,100%);padding:28px}
-.logo{font-weight:800;font-size:30px;letter-spacing:-.02em}.logo b{color:var(--acc)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 50% 0%,#2b5f9e,#122a47 70%)}
+.win{width:min(430px,100%);background:#f7f8fa;border:1px solid #7d8794;box-shadow:0 18px 50px #0007}
+.win .tb{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #d6dae0;padding:6px 6px 6px 12px;font-size:13px}
+.win .tb i{display:grid;place-items:center;width:30px;height:24px;background:#d03b3b;color:#fff;font-style:normal;font-weight:700}
+.win .ver{text-align:center;color:#6b7280;font-size:13px;margin:10px 0 0}
+.win form{padding:6px 28px 26px}.win svg{display:block;margin:14px auto 2px;width:110px;height:110px;filter:drop-shadow(0 4px 4px #0003)}
+.brand{text-align:center;font:900 30px/1 Roboto;letter-spacing:.08em;color:#4a4f57}.brand small{display:block;font:500 11px Roboto;letter-spacing:.2em;color:#8a909a;margin-top:4px}
+.win label{margin-top:12px;font-size:15px;font-weight:700;color:#2b2f36}.win input{min-height:42px;font-size:16px}
+.win .acc{width:100%;min-height:44px;font-size:17px;margin-top:20px}
+.lnk{background:none;border:0;color:var(--acc);cursor:pointer;padding:8px 0;text-decoration:underline}
 </style>
 <section id="login" hidden>
-  <form class="card" id="fLogin">
-    <div class="logo">AVELLIX <b>POS</b></div>
-    <p class="muted" style="margin:4px 0 20px">Inventario, compras y caja para todas las sedes.</p>
-    <label>Correo<input id="lEmail" type="email" required autocomplete="username"></label>
-    <label style="margin-top:10px">Clave<input id="lPass" type="password" required autocomplete="current-password"></label>
-    <label id="lNomW" style="margin-top:10px" hidden>Nombre<input id="lNom"></label>
-    <div class="row" style="margin-top:18px"><button class="btn p" id="lBtn">Entrar</button><button type="button" class="btn" id="lReg">Crear usuario</button></div>
-    <p id="lMsg" class="muted" style="margin-bottom:0"></p>
-  </form>
+  <div class="win">
+    <div class="tb"><span>AVELLIX POS</span><i aria-hidden="true">×</i></div>
+    <p class="ver">AVELLIX POS · Versión 1.0 · Mercados Don Manuel</p>
+    <form id="fLogin">
+      <svg aria-hidden="true"><use href="#star"/></svg>
+      <div class="brand">AVELLIX<small>PUNTO DE VENTA</small></div>
+      <label>Usuario (correo)<input id="lEmail" type="email" required autocomplete="username"></label>
+      <label>Clave<input id="lPass" type="password" required autocomplete="current-password"></label>
+      <label id="lNomW" hidden>Nombre<input id="lNom"></label>
+      <button class="btn p acc" id="lBtn">Acceder</button>
+      <button type="button" class="lnk" id="lReg">Crear usuario nuevo</button>
+      <p id="lMsg" class="muted" style="margin:4px 0 0"></p>
+    </form>
+  </div>
 </section>
 
 <style>
-#app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
-#side{background:var(--side);color:#dfe2ea;padding:16px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
-#side .logo{color:#fff;font-size:22px;padding:0 8px 10px}
-#side .grp{font-size:11px;color:#7d8496;padding:10px 12px 2px;font-weight:700}
-#side button{background:none;border:0;color:inherit;text-align:left;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;min-height:36px}
-#side button.on{background:#262a35;color:#fff;box-shadow:inset 3px 0 var(--acc)}
-#side .foot{margin-top:auto;font-size:13px;color:#9aa1b1;padding:8px}
-#side select{background:#262a35;color:#fff;border-color:#333846;margin:6px 0}
-#net{font-size:12px;padding:2px 8px;border-radius:99px;display:inline-block;margin-top:6px}
-main{padding:22px clamp(14px,3vw,32px);min-width:0}
-@media(max-width:800px){#app{grid-template-columns:1fr}#side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}#side .logo,#side .foot{width:100%}#side .grp{display:none}}
+#app{min-height:100vh;display:flex;flex-direction:column}
+#title{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #d6dae0;padding:4px 12px;font-size:12.5px;color:#4b5260}
+#title svg{width:22px;height:22px}#title b{color:#1d2026;letter-spacing:.06em}
+#title .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
+#title select{min-height:28px;padding:2px 6px;font-size:13px;width:auto}
+#menu{display:flex;flex-wrap:wrap;background:linear-gradient(#fbfcfd,#eceff3);border-bottom:1px solid #c5cbd3;padding:0 6px;position:relative;z-index:20}
+#menu .m{position:relative}
+#menu .m>button{background:none;border:0;padding:8px 12px;cursor:pointer;font-size:14px;color:#20242b}
+#menu .m>button:hover,#menu .m.open>button{background:#dde8f6}
+#menu .dd{position:absolute;top:100%;left:0;min-width:220px;background:#fff;border:1px solid #aab3be;box-shadow:0 6px 18px #0002;display:none;padding:4px 0}
+#menu .m.open .dd{display:block}
+#menu .dd button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 16px;cursor:pointer;font-size:14px}
+#menu .dd button:hover,#menu .dd button.on{background:var(--acc);color:#fff}
+#menu .dd .k{float:right;opacity:.6;font-size:12px}
+main{flex:1;padding:16px clamp(10px,2vw,24px);min-width:0}
+#status{display:flex;flex-wrap:wrap;gap:0;background:#3a3e45;color:#e6e9ee;font-size:12px;border-top:1px solid #23262b}
+#status span{padding:4px 12px;border-right:1px solid #565b64}
+#net{font-weight:700}
+.page{display:flex;align-items:center;gap:14px;margin-bottom:14px}.page svg{width:44px;height:44px;flex:none}.page h1{margin:0}
 </style>
 <div id="app" hidden>
-  <nav id="side">
-    <div class="logo">AVELLIX <b style="color:var(--acc)">POS</b></div>
-    <div class="grp">Caja</div>
-    <button data-v="caja">Vender</button><button data-v="turno">Turno y cierre</button><button data-v="devoluciones">Devoluciones</button><button data-v="tesoreria">Gastos e ingresos</button><button data-v="cartera">Cartera</button>
-    <div class="grp">Inventario</div>
-    <button data-v="productos">Productos</button><button data-v="promociones">Promociones</button><button data-v="compras">Compras</button><button data-v="existencias">Existencias</button><button data-v="traslados">Traslados</button>
-    <div class="grp">Gestión</div>
-    <button data-v="terceros">Proveedores y clientes</button><button data-v="informes">Informes</button><button data-v="usuarios" class="adm">Usuarios</button><button data-v="config" class="adm">Configuración</button>
-    <div class="foot"><label style="color:#9aa1b1">Sede<select id="selBod"></select></label><div id="who"></div><span id="net"></span><br><button class="btn s" id="salir" style="margin-top:8px;background:#262a35;color:#fff;border-color:#333846">Salir</button></div>
+  <div id="title"><svg aria-hidden="true"><use href="#star"/></svg><b>AVELLIX POS</b><span>· MERCADOS DON MANUEL</span>
+    <span class="sp"><label style="display:flex;gap:6px;align-items:center;font-size:12.5px">Sede <select id="selBod"></select></label><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
+  <nav id="menu">
+    <div class="m"><button>Facturación</button><div class="dd"><button data-v="caja">Facturar (vender)<span class="k">F1</span></button><button data-v="turno">Turno y cierre Z</button><button data-v="devoluciones">Devoluciones / notas crédito</button></div></div>
+    <div class="m"><button>Inventario</button><div class="dd"><button data-v="productos">Administrar inventario</button><button data-v="existencias">Existencias y kardex</button><button data-v="promociones">Promociones</button></div></div>
+    <div class="m"><button>Compras</button><div class="dd"><button data-v="compras">Compras y documento soporte</button><button data-v="terceros">Proveedores y clientes</button></div></div>
+    <div class="m"><button>Traslados</button><div class="dd"><button data-v="traslados">Traslados entre sedes</button></div></div>
+    <div class="m"><button>Tesorería</button><div class="dd"><button data-v="tesoreria">Gastos e ingresos de caja</button><button data-v="cartera">Cartera y abonos</button></div></div>
+    <div class="m"><button>Informes</button><div class="dd"><button data-v="informes">Informes</button></div></div>
+    <div class="m adm"><button>Configuración</button><div class="dd"><button data-v="usuarios">Usuarios</button><button data-v="config">Empresa, sedes y báscula</button></div></div>
   </nav>
   <main id="main"></main>
+  <div id="status"><span id="stS">SESIÓN</span><span id="stB">Bodega</span><span id="net"></span><span id="stF"></span></div>
 </div>
 
 <style>
-.pos{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
-.pos .lista{min-height:56vh}
-.total{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}
-.keys{font-size:12px;color:var(--mute);line-height:1.8}.keys b{color:var(--ink);display:inline-block;min-width:54px}
-@media(max-width:900px){.pos{grid-template-columns:1fr}}
-#modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:50;padding:14px}
-#modal>.card{width:min(780px,100%);max-height:90vh;overflow:auto}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:0;background:#fff;border:1px solid #b9c0ca;min-height:calc(100vh - 150px)}
+.fact .izq{display:flex;flex-direction:column;min-width:0}
+.fact .cab{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid #d6dae0;flex-wrap:wrap}
+.fact .cab svg{width:46px;height:46px}.fact .cab .t{font-size:18px;font-weight:500;letter-spacing:.03em;flex:1;text-align:center}
+.fact .cab label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;flex:0 1 320px}.fact .cab input{font:700 18px 'Roboto Mono',monospace;min-height:42px;background:#fffde8}
+.fact .grid{flex:1;overflow:auto;min-height:260px}
+.fact .grid th{font-size:13px;background:#e9ecf0;color:#20242b;position:sticky;top:0}.fact .grid td{font-size:15px;padding:7px 8px}
+.fact .grid tr.sel{background:#dbe9fb}
+.fact .vis{display:grid;grid-template-columns:150px minmax(0,1fr);background:#26292e;color:#fff;border-top:3px solid #111}
+.fact .vis div{padding:8px 14px;border-right:1px solid #444}.fact .vis small{display:block;font-size:11px;color:#9aa0aa;letter-spacing:.08em}
+.fact .vis .q{font:700 34px/1 'Roboto Mono',monospace;color:var(--vis)}.fact .vis .n{font:500 22px/1.15 Roboto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fact .vis .n span{display:block;font:700 20px 'Roboto Mono';color:var(--vis)}
+.fact .der{background:#3a3e45;color:#e9ecf1;display:flex;flex-direction:column;border-left:1px solid #23262b}
+.fact .keys{padding:10px 12px;font-size:12.5px;line-height:1.85;flex:1}.fact .keys b{color:#ffd54a;display:inline-block;min-width:62px;font-weight:700}
+.fact .tots{background:#f4f5f7;color:#20242b;padding:10px 12px;border-top:1px solid #23262b}
+.fact .tots div{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:3px 0}.fact .tots div b{font:700 15px 'Roboto Mono'}
+.fact .tots .tt{background:#111;color:var(--vis);padding:8px 10px;margin-top:8px;border-radius:3px;display:block;text-align:right}
+.fact .tots .tt small{display:block;color:#9aa0aa;font:500 11px Roboto;letter-spacing:.1em;text-align:left}.fact .tots .tt b{font:700 30px/1.1 'Roboto Mono'}
+.fact .tots .btn{width:100%;margin-top:10px;min-height:46px;font-size:16px}
+@media(max-width:860px){.fact{grid-template-columns:1fr}.fact .vis{grid-template-columns:110px minmax(0,1fr)}}
+#modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:50;padding:14px}
+#modal>.card{width:min(780px,100%);max-height:90vh;overflow:auto;border-radius:3px;border-color:#7d8794;padding:0}
+#modal .mh{background:var(--acc);color:#fff;padding:8px 14px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+#modal .mh button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+#mIn{padding:16px}
+.inf{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+.tree{background:#fff;border:1px solid #b9c0ca;padding:8px 4px;font-size:14.5px;align-self:start}
+.tree b{display:block;padding:2px 8px;font-weight:700}.tree button{display:block;background:none;border:0;border-left:1px dotted #9aa0aa;margin-left:14px;padding:3px 10px;cursor:pointer;text-align:left;width:calc(100% - 14px)}
+.tree button.on{background:var(--acc);color:#fff}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;background:#fff;border:1px solid #b9c0ca;padding:14px;position:relative}
+.bots::before{content:attr(data-t);position:absolute;top:-9px;left:10px;background:#fff;padding:0 6px;font-size:12.5px;font-weight:700;letter-spacing:.05em}
+.bots button{background:linear-gradient(#1e74d6,#1565c0);color:#fff;border:1px solid #0d4f9c;padding:9px 10px;font-weight:700;font-size:14px;cursor:pointer;text-align:center;box-shadow:inset 0 1px #ffffff40}
+.bots button:hover,.bots button.on{background:#0d4f9c}
+@media(max-width:760px){.inf{grid-template-columns:1fr}}
 </style>
-<div id="modal"><div class="card" id="mBody"></div></div>
+<div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 
@@ -105,8 +156,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+Math.round(+n||0).toLocaleString('es-CO');
 const fecha=d=>new Date(d).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3800)};
-const modal=h=>{$('#mBody').innerHTML=h;$('#modal').style.display='grid'};const cerrar=()=>{$('#modal').style.display='none'};
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrar()});
+const modal=h=>{const m=h.match(/^<h2>(.*?)<\/h2>/s);$('#mT').innerHTML=m?m[1]:'AVELLIX POS';$('#mBody').innerHTML=m?h.slice(m[0].length):h;$('#modal').style.display='grid'};const cerrar=()=>{$('#modal').style.display='none'};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrar()});$('#mX').onclick=()=>cerrar();
 const err=e=>{toast('Error: '+(e?.message||e));console.error(e)};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const hoy=()=>iso(new Date());
 const store={get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -145,7 +196,7 @@ window.addEventListener('online',sincronizar);window.addEventListener('offline',
 
 /* ---------- sesión ---------- */
 let registrando=false;
-$('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando;$('#lBtn').textContent=registrando?'Crear usuario':'Entrar';$('#lReg').textContent=registrando?'Ya tengo usuario':'Crear usuario'};
+$('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando;$('#lBtn').textContent=registrando?'Crear usuario':'Acceder';$('#lReg').textContent=registrando?'Ya tengo usuario':'Crear usuario nuevo'};
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value,password=$('#lPass').value;$('#lMsg').textContent='…';
   const r=registrando?await sb.auth.signUp({email,password,options:{data:{nombre:$('#lNom').value}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error)return $('#lMsg').textContent=r.error.message;
@@ -164,13 +215,17 @@ async function iniciar(){
   }catch(e){if(!off)return mostrarLogin();({yo,bodegas,cats,cfg}=off);toast('Trabajando sin internet')}
   bodega=+(store.get('avx_bod')||yo.bodega_id||bodegas[0]?.id);
   $('#selBod').innerHTML=bodegas.filter(b=>b.activa).map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('');
-  $('#who').innerHTML=`${esc(yo.nombre)} · ${esc(yo.rol)}`;document.querySelectorAll('#side .adm').forEach(b=>b.hidden=yo.rol!=='admin');
+  $('#who').innerHTML=`${esc(yo.nombre)} · ${esc(yo.rol)}`;document.querySelectorAll('#menu .adm').forEach(b=>b.hidden=yo.rol!=='admin');$('#stS').textContent='USUARIO: '+yo.nombre.toUpperCase()+' ('+yo.rol+')';$('#stB').textContent='Bodega: '+bnom(bodega);
   $('#login').hidden=true;$('#app').hidden=false;pintaNet();await cargarCatalogo();sincronizar();ir((location.hash||'#caja').slice(1));
 }
-$('#selBod').onchange=e=>{bodega=+e.target.value;store.set('avx_bod',bodega);turno=null;ir(vista)};
-document.querySelectorAll('#side [data-v]').forEach(b=>b.onclick=()=>ir(b.dataset.v));
+$('#selBod').onchange=e=>{bodega=+e.target.value;store.set('avx_bod',bodega);turno=null;$('#stB').textContent='Bodega: '+bnom(bodega);ir(vista)};
+document.querySelectorAll('#menu [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#menu .m').forEach(m=>m.classList.remove('open'));ir(b.dataset.v)});
+document.querySelectorAll('#menu .m>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.parentNode,o=m.classList.contains('open');document.querySelectorAll('#menu .m').forEach(x=>x.classList.remove('open'));if(!o)m.classList.add('open')});
+document.querySelectorAll('#menu .m').forEach(m=>m.onmouseenter=()=>{if(document.querySelector('#menu .m.open')){document.querySelectorAll('#menu .m').forEach(x=>x.classList.remove('open'));m.classList.add('open')}});
+document.addEventListener('click',()=>document.querySelectorAll('#menu .m').forEach(m=>m.classList.remove('open')));
+setInterval(()=>{const f=$('#stF');if(f)f.textContent=new Date().toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'})},1000);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==vista&&V[v])ir(v)});
-function ir(v){if(!V[v])v='caja';vista=v;location.hash=v;document.querySelectorAll('#side [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));main.innerHTML='<p class="muted">Cargando…</p>';V[v]().catch(err)}
+function ir(v){if(!V[v])v='caja';vista=v;location.hash=v;document.querySelectorAll('#menu [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));main.innerHTML='<p class="muted">Cargando…</p>';V[v]().catch(err)}
 async function miTurno(){if(turno)return turno;try{const {data}=await sb.from('turnos').select('*').eq('cajero',yo.id).eq('estado','abierto').maybeSingle();turno=data;store.set('avx_turno',data)}catch{turno=store.get('avx_turno')}return turno}
 
 function buscador(cb,titulo='Buscar artículo por nombre (F3)'){
@@ -197,25 +252,29 @@ V.caja=async()=>{
   if(!t&&navigator.onLine){main.innerHTML=`<div class="card" style="max-width:460px"><h1>Abrir turno</h1><p class="muted">Sede ${esc(bnom(bodega))}. Escriba el dinero con el que empieza la caja.</p><label>Base en efectivo<input id="base" type="number" value="0"></label><button class="btn p gap" id="ab">Abrir turno</button></div>`;
     $('#base').select();$('#ab').onclick=async()=>{const {data,error}=await sb.from('turnos').insert({bodega_id:bodega,base:+$('#base').value}).select().single();if(error)return err(/turno_abierto/.test(error.message)?'Ya tiene un turno abierto en otra sede: ciérrelo primero':error);turno=data;store.set('avx_turno',data);V.caja()};return}
   if(t&&t.bodega_id!==bodega){main.innerHTML=`<div class="card"><h1>Turno abierto en ${esc(bnom(t.bodega_id))}</h1><p>Cambie la sede a ${esc(bnom(t.bodega_id))} o cierre ese turno.</p></div>`;return}
-  main.innerHTML=`<div class="pos"><div class="card lista"><div class="row" style="margin-bottom:10px"><label style="flex:3">Código (cantidad*código para varias unidades)<input id="cod" autocomplete="off"></label><label style="flex:1">Lista<select id="lst">${[1,2,3,4,5].map(i=>`<option ${i===lista?'selected':''} value="${i}">Precio ${i}</option>`).join('')}</select></label></div>
-  <div class="scroll"><table><thead><tr><th>Cant</th><th>Artículo</th><th class="r">Vr unitario</th><th class="r">Total</th><th></th></tr></thead><tbody id="cart"></tbody></table></div></div>
-  <aside class="card"><div class="muted">Total a pagar</div><div class="total" id="tot">$0</div><div class="muted" id="sub" style="margin:6px 0 10px"></div>
-  <div class="muted" style="font-size:13px;margin-bottom:10px">Cliente: <b id="cli">${esc(cliente?.nombre||'Consumidor final')}</b> <button class="btn s" id="bcli">Cambiar (F2)</button></div>
-  <button class="btn p" id="cobrar" style="width:100%;min-height:52px;font-size:18px">Cobrar (F12)</button>
-  <div class="keys" style="margin-top:16px"><b>F2</b>Cliente<br><b>F3</b>Buscar por nombre<br><b>F12</b>Cobrar<br><b>Ctrl+Z</b>Borrar último<br><b>F4</b>Cambiar precio (admin)<br><b>Ctrl+U</b>Última venta<br><b>Ctrl+T</b>Últimas ventas<br><b>Ctrl+C</b>Consultar precio<br><b>Esc</b>Cerrar ventana</div>
-  <p class="muted" style="font-size:13px">Sede <b>${esc(bnom(bodega))}</b> · Turno ${t?'#'+t.id:'sin internet'}</p></aside></div>`;
-  const cod=$('#cod');cod.focus();$('#lst').onchange=e=>{lista=+e.target.value;carrito.forEach(i=>{if(!i.manual)i.precio=precioDe(i.p,lista)});pintaCart()};
+  main.innerHTML=`<div class="fact"><div class="izq">
+  <div class="cab"><svg aria-hidden="true"><use href="#star"/></svg><div class="t">FACTURACIÓN <select id="lst" style="width:auto;min-height:30px;font-size:15px;display:inline-block">${[1,2,3,4,5].map(i=>`<option ${i===lista?'selected':''} value="${i}">(precio ${i})</option>`).join('')}</select></div><label>CÓDIGO:<input id="cod" autocomplete="off" placeholder="cant*código"></label></div>
+  <div class="grid"><table><thead><tr><th style="width:90px">CANT</th><th>ARTÍCULO</th><th class="r">VR UNITARIO</th><th class="r">TOTAL</th><th class="r">Stock</th><th style="width:40px"></th></tr></thead><tbody id="cart"></tbody></table></div>
+  <div class="vis"><div><small>CANT</small><span class="q" id="vq">0</span></div><div><small>ARTÍCULO</small><div class="n" id="vn">—<span>&nbsp;</span></div></div></div></div>
+  <div class="der"><div class="keys"><b>F2</b>Cliente<br><b>F3</b>Buscar art. x nombre<br><b>F12</b>Facturar<br><b>CTRL-Z</b>Borra art.<br><b>CTRL-U</b>Última fact.<br><b>CTRL-T</b>Últimas facturas<br><b>CTRL-C</b>Consulta precio<br><b>F4</b>Cambia precio<br><b>ESC</b>Cerrar ventana<br><br><span style="color:#9aa0aa">Cliente:</span><br><b id="cli" style="color:#fff;min-width:0">${esc(cliente?.nombre||'CONSUMIDOR FINAL')}</b><br><button class="btn s" id="bcli" style="margin-top:4px">Cambiar (F2)</button></div>
+  <div class="tots"><div><span>SUBTOTAL</span><b id="sSub">$0</b></div><div><span>IVA</span><b id="sIva">$0</b></div><div><span>ARTÍCULOS</span><b id="sN">0</b></div><div class="tt"><small>TOTAL</small><b id="tot">$0</b></div><button class="btn p" id="cobrar">Facturar (F12)</button></div></div></div>
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Sede ${esc(bnom(bodega))} · Turno ${t?'#'+t.id:'sin internet'}</p>`;
+  const cod=$('#cod');cod.focus();$('#lst').onchange=e=>{lista=+e.target.value;carrito.forEach(i=>{if(!i.manual)i.precio=precioDe(i.p,lista)});pintaCart();cod.focus()};
   cod.onkeydown=async e=>{if(e.key!=='Enter')return;let v=cod.value.trim();if(!v)return;cod.value='';let q=1;const m=v.match(/^(\d+(?:[.,]\d+)?)\*(.+)$/);if(m){q=+m[1].replace(',','.');v=m[2]}
     const b=bascula(v);if(b)return agregar(b.p,b.cant);const p=await porCodigo(v);if(!p){toast('Código '+v+' no existe');return}agregar(p,q)};
   $('#cobrar').onclick=cobrar;$('#bcli').onclick=()=>elegirCliente(c=>{cliente=c;$('#cli').textContent=c.nombre;$('#cod').focus()});pintaCart();
 };
+const stock={};
+async function verStock(p){if(p.id in stock)return;stock[p.id]='…';try{const {data}=await sb.from('existencias').select('cantidad').eq('producto_id',p.id).eq('bodega_id',bodega).maybeSingle();stock[p.id]=data?+data.cantidad:0}catch{stock[p.id]=''}pintaCart()}
 function agregar(p,q=1){const pr=precioDe(p,lista);if(!pr){toast(p.nombre+' no tiene precio');return}const x=carrito.find(i=>i.p.id===p.id&&!i.manual);if(x)x.cant=Math.round((x.cant+q)*1000)/1000;else carrito.push({p,cant:q,precio:pr});pintaCart()}
 function pintaCart(){const t=$('#cart');if(!t)return;
-  t.innerHTML=carrito.map((i,k)=>`<tr><td><input type="number" step="any" value="${i.cant}" data-k="${k}" style="width:80px;min-height:32px"></td><td>${esc(i.p.nombre)} ${cat.promos.has(i.p.id)?'<span class="tag ok">Promo</span>':''}</td><td class="num">${money(i.precio)}</td><td class="num">${money(i.cant*i.precio)}</td><td><button class="btn s" data-del="${k}" aria-label="Quitar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted" style="padding:40px 8px">Escanee o escriba un código para empezar.</td></tr>';
-  const tot=carrito.reduce((s,i)=>s+i.cant*i.precio,0),iva=carrito.reduce((s,i)=>s+i.cant*i.precio*(1-1/(1+i.p.iva/100)),0);
-  $('#tot').textContent=money(tot);$('#sub').textContent=`${carrito.length} artículos · IVA incluido ${money(iva)}`;
+  t.innerHTML=carrito.map((i,k)=>`<tr class="${k===carrito.length-1?'sel':''}"><td><input type="number" step="any" value="${i.cant}" data-k="${k}" style="width:76px;min-height:30px"></td><td>${esc(i.p.nombre)} ${cat.promos.has(i.p.id)?'<span class="tag ok">PROMO</span>':''}</td><td class="num">${money(i.precio)}</td><td class="num"><b>${money(i.cant*i.precio)}</b></td><td class="num muted">${stock[i.p.id]??''}</td><td><button class="btn s" data-del="${k}" aria-label="Quitar">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted" style="padding:50px 8px;text-align:center">Escanee o escriba un código para empezar.</td></tr>';
+  const tot=carrito.reduce((s,i)=>s+i.cant*i.precio,0),iva=carrito.reduce((s,i)=>s+i.cant*i.precio*(1-1/(1+i.p.iva/100)),0),u=carrito.at(-1);
+  $('#tot').textContent=money(tot);$('#sSub').textContent=money(tot-iva);$('#sIva').textContent=money(iva);$('#sN').textContent=carrito.length;
+  $('#vq').textContent=u?u.cant:0;$('#vn').innerHTML=u?`${esc(u.p.nombre)}<span>${money(u.precio)}</span>`:'—<span>&nbsp;</span>';
   t.querySelectorAll('input').forEach(n=>n.onchange=()=>{const v=+n.value;if(v>0)carrito[n.dataset.k].cant=v;else carrito.splice(n.dataset.k,1);pintaCart()});
   t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{carrito.splice(b.dataset.del,1);pintaCart();$('#cod').focus()});
+  carrito.forEach(i=>verStock(i.p));const g=t.closest('.grid');if(g)g.scrollTop=g.scrollHeight;
 }
 function cobrar(){if(!carrito.length)return toast('No hay artículos');const bruto=carrito.reduce((s,i)=>s+i.cant*i.precio,0);
   modal(`<h2>Cobrar</h2><div class="row"><label>Forma de pago<select id="fp">${['Efectivo','Tarjeta','Transferencia','Nequi','Daviplata','Crédito'].map(x=>`<option>${x}</option>`).join('')}</select></label><label>Descuento ($)<input id="dsc" type="number" value="0"></label><label>Recibido<input id="rec" type="number" value="${Math.round(bruto)}"></label></div>
@@ -238,6 +297,7 @@ function imprimir(v){const b=bodegas.find(x=>x.id===bodega);const t=$('#ticket')
 async function verVenta(v){modal(`<h2>Venta #${v.consecutivo} · ${money(v.total)} ${v.estado==='anulada'?'<span class="tag">Anulada</span>':''}</h2><p class="muted">${fecha(v.fecha)} · ${esc(v.forma_pago)}</p><table>${v.venta_items.map(i=>`<tr><td>${+i.cantidad}</td><td>${esc(i.nombre)}</td><td class="num">${money(i.cantidad*i.precio)}</td></tr>`).join('')}</table><div class="row gap"><button class="btn" id="rp">Reimprimir</button>${puede('admin')&&v.estado==='activa'?'<button class="btn" id="an">Anular venta</button>':''}</div>`);
   $('#rp').onclick=()=>imprimir({titulo:'Copia venta #'+v.consecutivo,items:v.venta_items,total:v.total,descuento:v.descuento,recibido:v.recibido??v.total,fp:v.forma_pago});
   $('#an')&&($('#an').onclick=async()=>{const {error}=await sb.rpc('anular_venta',{p_id:v.id});if(error)return err(error);cerrar();toast('Venta anulada y existencias devueltas')})}
+document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();ir('caja')}});
 document.addEventListener('keydown',async e=>{if(vista!=='caja'||!$('#cod'))return;const k=e.key.toLowerCase();
   if(e.key==='Escape')return cerrar();
   if(e.key==='F2'){e.preventDefault();$('#bcli').click()}
@@ -271,7 +331,7 @@ V.turno=async()=>{
 /* ================= DEVOLUCIONES ================= */
 V.devoluciones=async()=>{
   const {data:dv}=await sb.from('devoluciones').select('*,ventas(consecutivo)').eq('bodega_id',bodega).order('id',{ascending:false}).limit(30);
-  main.innerHTML=`<h1>Devoluciones (nota crédito)</h1><div class="card"><div class="row"><label>Número de venta<input id="dn" type="number"></label><button class="btn p" id="db">Buscar venta</button></div><div id="dv"></div></div>
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Devoluciones (nota crédito)</h1></div><div class="card"><div class="row"><label>Número de venta<input id="dn" type="number"></label><button class="btn p" id="db">Buscar venta</button></div><div id="dv"></div></div>
   <h2 style="margin-top:22px">Últimas notas crédito</h2><div class="card scroll"><table><thead><tr><th>NC</th><th>Venta</th><th>Fecha</th><th>Motivo</th><th class="r">Valor</th></tr></thead><tbody>${(dv||[]).map(d=>`<tr><td>${d.id}</td><td>#${d.ventas?.consecutivo}</td><td>${fecha(d.fecha)}</td><td>${esc(d.motivo)}</td><td class="num">${money(d.total)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Sin devoluciones.</td></tr>'}</tbody></table></div>`;
   $('#dn').focus();$('#dn').onkeydown=e=>{if(e.key==='Enter')$('#db').click()};
   $('#db').onclick=async()=>{const {data:v}=await sb.from('ventas').select('*,venta_items(*)').eq('consecutivo',+$('#dn').value).maybeSingle();if(!v)return $('#dv').innerHTML='<p class="muted">No existe esa venta.</p>';
@@ -284,7 +344,7 @@ V.devoluciones=async()=>{
 /* ================= TESORERÍA ================= */
 V.tesoreria=async()=>{const t=await miTurno();
   const {data}=await sb.from('caja_movimientos').select('*').eq('bodega_id',bodega).order('id',{ascending:false}).limit(60);
-  main.innerHTML=`<h1>Gastos e ingresos de caja</h1>${t?`<div class="card"><div class="row"><label>Tipo<select id="mt"><option value="egreso">Gasto / salida</option><option value="ingreso">Ingreso / entrada</option></select></label><label style="flex:2">Concepto<input id="mc" placeholder="Ej. pago domiciliario, compra de bolsas"></label><label>Valor<input id="mv" type="number"></label><button class="btn p" id="mg">Registrar</button></div><p class="muted" style="margin-bottom:0">Se descuenta o suma en el cierre del turno #${t.id}.</p></div>`:'<div class="card">Abra un turno en <b>Vender</b> para registrar movimientos.</div>'}
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Gastos e ingresos de caja</h1></div>${t?`<div class="card"><div class="row"><label>Tipo<select id="mt"><option value="egreso">Gasto / salida</option><option value="ingreso">Ingreso / entrada</option></select></label><label style="flex:2">Concepto<input id="mc" placeholder="Ej. pago domiciliario, compra de bolsas"></label><label>Valor<input id="mv" type="number"></label><button class="btn p" id="mg">Registrar</button></div><p class="muted" style="margin-bottom:0">Se descuenta o suma en el cierre del turno #${t.id}.</p></div>`:'<div class="card">Abra un turno en <b>Vender</b> para registrar movimientos.</div>'}
   <div class="card scroll gap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Turno</th><th class="r">Valor</th></tr></thead><tbody>${(data||[]).map(m=>`<tr><td>${fecha(m.fecha)}</td><td><span class="tag ${m.tipo==='ingreso'?'ok':''}">${m.tipo}</span></td><td>${esc(m.concepto)}</td><td>${m.turno_id?'#'+m.turno_id:''}</td><td class="num">${money(m.valor)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Sin movimientos.</td></tr>'}</tbody></table></div>`;
   $('#mg')&&($('#mg').onclick=async()=>{const r={tipo:$('#mt').value,concepto:$('#mc').value.trim(),valor:+$('#mv').value,bodega_id:bodega,turno_id:t.id};if(!r.concepto||!r.valor)return toast('Concepto y valor');const {error}=await sb.from('caja_movimientos').insert(r);if(error)return err(error);imprimir({titulo:(r.tipo==='egreso'?'COMPROBANTE DE EGRESO':'COMPROBANTE DE INGRESO'),items:[],total:r.valor,extra:'<br>'+esc(r.concepto)+'<br><br>Firma: ______________'});V.tesoreria()});
 };
@@ -292,7 +352,7 @@ V.tesoreria=async()=>{const t=await miTurno();
 /* ================= CARTERA ================= */
 V.cartera=async()=>{
   const {data}=await sb.from('cartera').select('*').order('nombre');const ds=(data||[]).map(c=>({...c,saldo:c.debe-c.abonado})).filter(c=>c.debe>0||c.abonado>0);
-  main.innerHTML=`<h1>Cartera de clientes</h1><div class="row" style="align-items:stretch;margin-bottom:12px"><div class="card kpi"><span class="muted">Total por cobrar</span><b>${money(ds.reduce((s,c)=>s+Math.max(0,c.saldo),0))}</b></div><div class="card kpi"><span class="muted">Clientes con saldo</span><b>${ds.filter(c=>c.saldo>0).length}</b></div></div>
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Cartera de clientes</h1></div><div class="row" style="align-items:stretch;margin-bottom:12px"><div class="card kpi"><span class="muted">Total por cobrar</span><b>${money(ds.reduce((s,c)=>s+Math.max(0,c.saldo),0))}</b></div><div class="card kpi"><span class="muted">Clientes con saldo</span><b>${ds.filter(c=>c.saldo>0).length}</b></div></div>
   <div class="card scroll"><table><thead><tr><th>NIT</th><th>Cliente</th><th>Teléfono</th><th class="r">Fiado</th><th class="r">Abonado</th><th class="r">Saldo</th><th></th></tr></thead><tbody>${ds.map(c=>`<tr><td>${esc(c.nit)}</td><td>${esc(c.nombre)}</td><td>${esc(c.telefono||'')}</td><td class="num">${money(c.debe)}</td><td class="num">${money(c.abonado)}</td><td class="num"><b>${money(c.saldo)}</b></td><td><button class="btn s" data-a="${c.cliente_id}">Abonar</button> <button class="btn s" data-h="${c.cliente_id}">Historial</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nadie debe. Las ventas con forma de pago Crédito aparecen aquí.</td></tr>'}</tbody></table></div>`;
   main.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const c=ds.find(x=>x.cliente_id==b.dataset.a);const t=await miTurno();
     modal(`<h2>Abono de ${esc(c.nombre)}</h2><p>Saldo: <b>${money(c.saldo)}</b></p><div class="row"><label>Valor<input id="av" type="number" value="${Math.round(c.saldo)}"></label><label>Forma de pago<select id="af"><option>Efectivo</option><option>Transferencia</option><option>Nequi</option><option>Tarjeta</option></select></label></div><button class="btn p gap" id="ag">Registrar abono</button>`);
@@ -304,7 +364,7 @@ V.cartera=async()=>{
 
 /* ================= PRODUCTOS ================= */
 V.productos=async()=>{
-  main.innerHTML=`<h1>Productos</h1><div class="row" style="margin-bottom:12px"><label style="flex:3">Buscar por nombre o código<input id="pq" placeholder="Ej. leche entera o 7702…"></label><button class="btn p" id="pn">Nuevo producto</button>${puede('admin','compras')?'<button class="btn" id="pi">Importar desde Excel (CSV)</button><button class="btn" id="pe">Exportar todo</button>':''}</div><div class="card scroll"><table><thead><tr><th>Código</th><th>Artículo</th><th>IVA</th><th class="r">Costo + IVA</th><th class="r">Precio 1</th><th class="r">Util.</th><th></th></tr></thead><tbody id="pl"><tr><td colspan="7" class="muted">${cat.prods.size} productos en el catálogo. Busque uno.</td></tr></tbody></table></div>`;
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Productos</h1></div><div class="row" style="margin-bottom:12px"><label style="flex:3">Buscar por nombre o código<input id="pq" placeholder="Ej. leche entera o 7702…"></label><button class="btn p" id="pn">Nuevo producto</button>${puede('admin','compras')?'<button class="btn" id="pi">Importar desde Excel (CSV)</button><button class="btn" id="pe">Exportar todo</button>':''}</div><div class="card scroll"><table><thead><tr><th>Código</th><th>Artículo</th><th>IVA</th><th class="r">Costo + IVA</th><th class="r">Precio 1</th><th class="r">Util.</th><th></th></tr></thead><tbody id="pl"><tr><td colspan="7" class="muted">${cat.prods.size} productos en el catálogo. Busque uno.</td></tr></tbody></table></div>`;
   const buscar=async()=>{const q=$('#pq').value.trim();if(!q)return;let r=[];const pc=await porCodigo(q);if(pc){const {data}=await sb.from('productos').select(SELP).eq('id',pc.id).single();r=[data]}else r=await porNombre(q);
     $('#pl').innerHTML=r.map(p=>`<tr><td>${esc(p.codigos?.[0]?.codigo||'')}</td><td>${esc(p.nombre)} ${p.activo?'':'<span class="tag">Inactivo</span>'}</td><td>${p.iva}%</td><td class="num">${money(p.costo*(1+p.iva/100))}</td><td class="num">${money(p.precios[0])}</td><td class="num">${p.utilidad[0]}%</td><td><button class="btn s" data-id="${p.id}">Editar</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nada encontrado.</td></tr>';
     $('#pl').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editarProducto(r.find(p=>p.id==b.dataset.id),buscar))};
@@ -347,7 +407,7 @@ function editarProducto(p,despues,codigoInicial){p=p||{nombre:'',iva:19,costo:0,
 /* ================= PROMOCIONES ================= */
 V.promociones=async()=>{
   const {data}=await sb.from('promociones').select('*,productos(nombre,precios)').order('id',{ascending:false});
-  main.innerHTML=`<h1>Promociones</h1>${puede('admin','compras')?`<div class="card"><div class="row"><label style="flex:2">Producto (código)<input id="oc"></label><label>Tipo<select id="ot"><option value="porcentaje">% de descuento</option><option value="precio">Precio fijo</option></select></label><label>Valor<input id="ov" type="number"></label><label>Desde<input id="od" type="date" value="${hoy()}"></label><label>Hasta<input id="oh" type="date"></label><button class="btn p" id="og">Crear</button></div><p id="op" class="muted" style="margin-bottom:0"></p></div>`:''}
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Promociones</h1></div>${puede('admin','compras')?`<div class="card"><div class="row"><label style="flex:2">Producto (código)<input id="oc"></label><label>Tipo<select id="ot"><option value="porcentaje">% de descuento</option><option value="precio">Precio fijo</option></select></label><label>Valor<input id="ov" type="number"></label><label>Desde<input id="od" type="date" value="${hoy()}"></label><label>Hasta<input id="oh" type="date"></label><button class="btn p" id="og">Crear</button></div><p id="op" class="muted" style="margin-bottom:0"></p></div>`:''}
   <div class="card scroll gap"><table><thead><tr><th>Producto</th><th>Promoción</th><th class="r">Precio normal</th><th>Vigencia</th><th>Estado</th><th></th></tr></thead><tbody>${(data||[]).map(o=>`<tr><td>${esc(o.productos?.nombre)}</td><td>${o.tipo==='porcentaje'?o.valor+'% menos':money(o.valor)}</td><td class="num">${money(o.productos?.precios?.[0])}</td><td>${o.desde} → ${o.hasta||'sin fin'}</td><td>${o.activa?'<span class="tag ok">Activa</span>':'<span class="tag w">Apagada</span>'}</td><td>${puede('admin','compras')?`<button class="btn s" data-o="${o.id}" data-a="${o.activa}">${o.activa?'Apagar':'Activar'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Sin promociones.</td></tr>'}</tbody></table></div>`;
   let p=null;$('#oc')&&($('#oc').onkeydown=async e=>{if(e.key==='Enter'){p=await porCodigo($('#oc').value);$('#op').textContent=p?p.nombre+' · precio 1 '+money(p.precios[0]):'Código no existe'}});
   $('#og')&&($('#og').onclick=async()=>{if(!p)return toast('Escanee el código y Enter');const {error}=await sb.from('promociones').insert({producto_id:p.id,tipo:$('#ot').value,valor:+$('#ov').value,desde:$('#od').value,hasta:$('#oh').value||null});if(error)return err(error);await cargarCatalogo();V.promociones()});
@@ -357,7 +417,7 @@ V.promociones=async()=>{
 /* ================= COMPRAS ================= */
 V.compras=async()=>{
   const {data}=await sb.from('compras').select('*,terceros(nombre),bodegas(nombre)').order('id',{ascending:false}).limit(80);
-  main.innerHTML=`<h1>Compras y documento soporte</h1><div class="row" style="margin-bottom:12px"><button class="btn p" id="cn">Nueva compra</button><button class="btn" id="cs">Nuevo documento soporte</button><label style="flex:2"><input id="cf" placeholder="Filtrar por proveedor o factura"></label></div><div class="card scroll"><table><thead><tr><th>No.</th><th>Tipo</th><th>Factura</th><th>Proveedor</th><th>Bodega</th><th>Fecha</th><th class="r">Total</th><th>Estado</th><th></th></tr></thead><tbody id="cl"></tbody></table></div>`;
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Compras y documento soporte</h1></div><div class="row" style="margin-bottom:12px"><button class="btn p" id="cn">Nueva compra</button><button class="btn" id="cs">Nuevo documento soporte</button><label style="flex:2"><input id="cf" placeholder="Filtrar por proveedor o factura"></label></div><div class="card scroll"><table><thead><tr><th>No.</th><th>Tipo</th><th>Factura</th><th>Proveedor</th><th>Bodega</th><th>Fecha</th><th class="r">Total</th><th>Estado</th><th></th></tr></thead><tbody id="cl"></tbody></table></div>`;
   const pinta=()=>{const q=$('#cf').value.toLowerCase();$('#cl').innerHTML=(data||[]).filter(c=>((c.terceros?.nombre||'')+(c.numero_factura||'')).toLowerCase().includes(q)).map(c=>`<tr><td>${c.id}</td><td>${c.tipo==='soporte'?'Doc. soporte':'Compra'}</td><td>${esc(c.numero_factura)}</td><td>${esc(c.terceros?.nombre)}</td><td>${esc(c.bodegas?.nombre)}</td><td>${fecha(c.creado)}</td><td class="num">${money(c.total)}</td><td><span class="tag ${c.estado==='generada'?'ok':'w'}">${c.estado}</span></td><td><button class="btn s" data-id="${c.id}">${c.estado==='borrador'?'Editar':'Ver'}</button></td></tr>`).join('')||'<tr><td colspan="9" class="muted">Todavía no hay compras.</td></tr>';
     $('#cl').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>compra(+b.dataset.id))};
   $('#cf').oninput=pinta;pinta();$('#cn').onclick=()=>compra(null,'compra');$('#cs').onclick=()=>compra(null,'soporte');
@@ -425,7 +485,7 @@ async function kardex(pid){const {data}=await sb.from('movimientos').select('*')
 /* ================= TRASLADOS ================= */
 V.traslados=async()=>{
   const {data}=await sb.from('traslados').select('*,productos(nombre)').order('id',{ascending:false}).limit(60);
-  main.innerHTML=`<h1>Traslados entre sedes</h1><div class="card"><div class="row"><label>Desde<select id="tO">${bodegas.map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label><label>Hacia<select id="tD">${bodegas.map(b=>`<option value="${b.id}">${esc(b.nombre)}</option>`).join('')}</select></label></div>
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Traslados entre sedes</h1></div><div class="card"><div class="row"><label>Desde<select id="tO">${bodegas.map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label><label>Hacia<select id="tD">${bodegas.map(b=>`<option value="${b.id}">${esc(b.nombre)}</option>`).join('')}</select></label></div>
   <div class="row gap"><label style="flex:2">Código<input id="tC"></label><label>Cantidad<input id="tQ" type="number" step="any" value="1"></label><button class="btn" id="tA">Agregar a la lista</button></div><table class="gap" id="tL"></table><button class="btn p gap" id="tG">Hacer traslado</button></div>
   <div class="card scroll gap"><table><thead><tr><th>Fecha</th><th>Artículo</th><th>Desde</th><th>Hacia</th><th class="r">Cant</th></tr></thead><tbody>${(data||[]).map(t=>`<tr><td>${fecha(t.fecha)}</td><td>${esc(t.productos?.nombre)}</td><td>${esc(bnom(t.origen))}</td><td>${esc(bnom(t.destino))}</td><td class="num">${+t.cantidad}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Sin traslados.</td></tr>'}</tbody></table></div>`;
   const lst=[];let p=null;const pinta=()=>$('#tL').innerHTML=lst.map((x,i)=>`<tr><td>${esc(x.p.nombre)}</td><td class="num">${x.q}</td><td><button class="btn s" data-i="${i}">✕</button></td></tr>`).join('');
@@ -440,7 +500,7 @@ V.traslados=async()=>{
 /* ================= TERCEROS ================= */
 V.terceros=async()=>{
   const {data}=await sb.from('terceros').select('*').order('nombre').limit(2000);
-  main.innerHTML=`<h1>Proveedores y clientes</h1><div class="card"><div class="row"><label>NIT / CC<input id="tN"></label><label style="flex:2">Nombre<input id="tNo"></label><label>Tipo<select id="tT"><option>proveedor</option><option>cliente</option><option>ambos</option></select></label><label>Teléfono<input id="tTe"></label><label style="flex:2">Dirección<input id="tDi"></label><button class="btn p" id="tG">Agregar</button></div></div>
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Proveedores y clientes</h1></div><div class="card"><div class="row"><label>NIT / CC<input id="tN"></label><label style="flex:2">Nombre<input id="tNo"></label><label>Tipo<select id="tT"><option>proveedor</option><option>cliente</option><option>ambos</option></select></label><label>Teléfono<input id="tTe"></label><label style="flex:2">Dirección<input id="tDi"></label><button class="btn p" id="tG">Agregar</button></div></div>
   <div class="row gap"><label style="flex:1"><input id="tq" placeholder="Filtrar"></label></div><div class="card scroll gap"><table><thead><tr><th>NIT</th><th>Nombre</th><th>Tipo</th><th>Teléfono</th><th>Dirección</th><th></th></tr></thead><tbody id="tl"></tbody></table></div>`;
   const pinta=()=>{const q=$('#tq').value.toLowerCase();$('#tl').innerHTML=data.filter(t=>(t.nit+t.nombre).toLowerCase().includes(q)).slice(0,300).map(t=>`<tr><td>${esc(t.nit)}</td><td>${esc(t.nombre)}</td><td>${esc(t.tipo)}</td><td>${esc(t.telefono||'')}</td><td>${esc(t.direccion||'')}</td><td><button class="btn s" data-e="${t.id}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Sin registros.</td></tr>';
     $('#tl').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const t=data.find(x=>x.id==b.dataset.e);modal(`<h2>Editar ${esc(t.nombre)}</h2><div class="row"><label style="flex:2">Nombre<input id="eo" value="${esc(t.nombre)}"></label><label>Tipo<select id="et">${['proveedor','cliente','ambos'].map(x=>`<option ${x===t.tipo?'selected':''}>${x}</option>`).join('')}</select></label><label>Teléfono<input id="ee" value="${esc(t.telefono||'')}"></label><label style="flex:2">Dirección<input id="ed" value="${esc(t.direccion||'')}"></label></div><button class="btn p gap" id="eg">Guardar</button>`);
@@ -450,11 +510,16 @@ V.terceros=async()=>{
 };
 
 /* ================= INFORMES ================= */
-const INF=[['resumen','Resumen'],['dia','Ventas por día'],['articulo','Por artículo'],['categoria','Por categoría'],['cajero','Por cajero'],['hora','Por hora'],['iva','IVA'],['ventas','Facturas'],['compras','Compras'],['utilidad','Utilidad'],['inventario','Inventario valorizado'],['ajustes','Ajustes']];
+const INF=[['resumen','Resumen del día'],['dia','Ventas por día'],['articulo','Ventas por artículo'],['categoria','Ventas por categoría'],['cajero','Ventas por cajero'],['hora','Ventas por hora'],['iva','Informe de IVA'],['ventas','Facturas realizadas'],['compras','Compras por proveedor'],['utilidad','Utilidad'],['inventario','Inventario valorizado'],['ajustes','Ajustes de inventario']];
 let infSel='resumen';
 V.informes=async()=>{
-  main.innerHTML=`<h1>Informes</h1><div class="tabs">${INF.map(([k,n])=>`<button class="btn s ${k===infSel?'on':''}" data-t="${k}">${n}</button>`).join('')}</div><div class="card"><div class="row"><label>Desde<input id="iD" type="date" value="${hoy()}"></label><label>Hasta<input id="iH" type="date" value="${hoy()}"></label><label>Sede<select id="iB"><option value="">Todas</option>${bodegas.map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label><button class="btn p" id="iG">Consultar</button><button class="btn" id="iX">Exportar</button></div></div><div id="iR" class="gap"></div>`;
-  main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{infSel=b.dataset.t;main.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));$('#iG').click()});
+  const GR={Facturación:['resumen','dia','articulo','categoria','cajero','hora','iva','ventas','utilidad'],Compras:['compras'],Inventario:['inventario','ajustes']};
+  let grp=Object.keys(GR).find(g=>GR[g].includes(infSel))||'Facturación';
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Informes</h1></div><div class="inf"><div class="tree"><b>INFORMES</b>${Object.keys(GR).map(g=>`<button data-g="${g}" class="${g===grp?'on':''}">${g}</button>`).join('')}</div>
+  <div><div class="bots" id="bots"></div><div class="card gap"><div class="row"><label>Desde<input id="iD" type="date" value="${hoy()}"></label><label>Hasta<input id="iH" type="date" value="${hoy()}"></label><label>Sede<select id="iB"><option value="">Todas</option>${bodegas.map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label><button class="btn p" id="iG">Consultar</button><button class="btn" id="iX">Exportar a Excel</button></div></div><div id="iR" class="gap"></div></div></div>`;
+  const pintaB=()=>{const bs=$('#bots');bs.dataset.t=grp.toUpperCase();let n=0;Object.entries(GR).forEach(([g,l])=>l.forEach(k=>{n++;if(g===grp)bs.insertAdjacentHTML('beforeend',`<button data-t="${k}" class="${k===infSel?'on':''}">${n}. ${INF.find(x=>x[0]===k)[1]}</button>`)}));
+    bs.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{infSel=b.dataset.t;bs.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));$('#iG').click()})};
+  main.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grp=b.dataset.g;main.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));$('#bots').innerHTML='';pintaB()});pintaB();
   let filas=[];
   const tabla=(cab,rows,num=[])=>{filas=[cab,...rows];return `<div class="card scroll"><table><thead><tr>${cab.map((c,i)=>`<th class="${num.includes(i)?'r':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num.includes(i)?'num':''}">${num.includes(i)&&typeof c==='number'?money(c):esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cab.length}" class="muted">Sin datos en el periodo.</td></tr>`}</tbody></table></div>`};
   const barras=(rows)=>{const m=Math.max(1,...rows.map(r=>r[1]));return `<div class="card">${rows.map(([n,v,x])=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(n)} <span class="muted">${esc(x??'')}</span></span><b class="num">${money(v)}</b></div><div style="height:6px;background:var(--line);border-radius:3px"><div style="height:6px;width:${v/m*100}%;background:var(--acc);border-radius:3px"></div></div></div>`).join('')||'<p class="muted">Sin datos.</p>'}</div>`};
@@ -489,7 +554,7 @@ V.informes=async()=>{
 /* ================= USUARIOS ================= */
 V.usuarios=async()=>{if(!puede('admin'))return ir('caja');
   const {data}=await sb.from('perfiles').select('*').order('nombre');
-  main.innerHTML=`<h1>Usuarios</h1><p class="muted">Cada persona se registra en la pantalla de entrada con "Crear usuario". Aquí le da el permiso y la sede. <b>cajero</b>: vende, cierra turno, devoluciones, gastos, abonos. <b>compras</b>: además compras, productos, ajustes y promociones. <b>admin</b>: todo, incluso anular ventas, descuentos y cambiar precios en caja.</p><div class="card scroll"><table><thead><tr><th>Nombre</th><th>Permiso</th><th>Sede por defecto</th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.nombre)}</td><td><select data-r="${u.id}" ${u.id===yo.id?'disabled':''}>${['pendiente','cajero','compras','admin'].map(r=>`<option ${r===u.rol?'selected':''}>${r}</option>`).join('')}</select></td><td><select data-b="${u.id}"><option value="">—</option>${bodegas.map(b=>`<option value="${b.id}" ${b.id===u.bodega_id?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Usuarios</h1></div><p class="muted">Cada persona se registra en la pantalla de entrada con "Crear usuario". Aquí le da el permiso y la sede. <b>cajero</b>: vende, cierra turno, devoluciones, gastos, abonos. <b>compras</b>: además compras, productos, ajustes y promociones. <b>admin</b>: todo, incluso anular ventas, descuentos y cambiar precios en caja.</p><div class="card scroll"><table><thead><tr><th>Nombre</th><th>Permiso</th><th>Sede por defecto</th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.nombre)}</td><td><select data-r="${u.id}" ${u.id===yo.id?'disabled':''}>${['pendiente','cajero','compras','admin'].map(r=>`<option ${r===u.rol?'selected':''}>${r}</option>`).join('')}</select></td><td><select data-b="${u.id}"><option value="">—</option>${bodegas.map(b=>`<option value="${b.id}" ${b.id===u.bodega_id?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
   main.querySelectorAll('[data-r]').forEach(s=>s.onchange=async()=>{const {error}=await sb.from('perfiles').update({rol:s.value}).eq('id',s.dataset.r);error?err(error):toast('Permiso actualizado')});
   main.querySelectorAll('[data-b]').forEach(s=>s.onchange=async()=>{const {error}=await sb.from('perfiles').update({bodega_id:+s.value||null}).eq('id',s.dataset.b);error?err(error):toast('Sede actualizada')});
 };
@@ -497,7 +562,7 @@ V.usuarios=async()=>{if(!puede('admin'))return ir('caja');
 /* ================= CONFIGURACIÓN ================= */
 V.config=async()=>{if(!puede('admin'))return ir('caja');
   const campos=[['empresa','Nombre de la empresa'],['nit','NIT'],['resolucion','Texto de resolución DIAN en el tiquete'],['pie','Mensaje al pie del tiquete'],['bascula_prefijo','Prefijo de códigos de báscula'],['bascula_modo','Báscula: el código trae "peso" o "precio"'],['fe_proveedor','Proveedor de facturación electrónica']];
-  main.innerHTML=`<h1>Configuración</h1><div class="card"><h2>Empresa y tiquete</h2><div class="row">${campos.map(([k,n])=>`<label style="flex:1 1 260px">${n}<input data-c="${k}" value="${esc(cfg[k]||'')}"></label>`).join('')}</div><button class="btn p gap" id="gc">Guardar</button>
+  main.innerHTML=`<div class="page"><svg aria-hidden="true"><use href="#star"/></svg><h1>Configuración</h1></div><div class="card"><h2>Empresa y tiquete</h2><div class="row">${campos.map(([k,n])=>`<label style="flex:1 1 260px">${n}<input data-c="${k}" value="${esc(cfg[k]||'')}"></label>`).join('')}</div><button class="btn p gap" id="gc">Guardar</button>
   <p class="muted" style="font-size:13px">Facturación electrónica DIAN: se conecta con un proveedor autorizado (Siigo, Alegra, Facture, etc.) usando sus datos de acceso. Cuando lo contrate, escriba aquí el nombre y se activa el envío.</p></div>
   <div class="row gap" style="align-items:start"><div class="card" style="flex:1 1 320px"><h2>Sedes / bodegas</h2><table>${bodegas.map(b=>`<tr><td><input data-bn="${b.id}" value="${esc(b.nombre)}"></td><td><input data-bd="${b.id}" value="${esc(b.direccion||'')}" placeholder="Dirección"></td><td><input type="checkbox" data-ba="${b.id}" ${b.activa?'checked':''} style="width:auto;min-height:0" aria-label="Activa"></td></tr>`).join('')}</table><div class="row gap"><label style="flex:2"><input id="nb" placeholder="Nueva sede"></label><button class="btn" id="ab">Agregar</button></div><button class="btn p gap" id="gb">Guardar sedes</button></div>
   <div class="card" style="flex:1 1 280px"><h2>Categorías</h2><div style="max-height:300px;overflow:auto">${cats.map(c=>`<div class="muted">${esc(c.nombre)}</div>`).join('')}</div><div class="row gap"><label style="flex:2"><input id="nc" placeholder="Nueva categoría"></label><button class="btn" id="ac">Agregar</button></div></div></div>`;
