@@ -1,0 +1,38 @@
+/* Base compartida de AVELLIX POS (caja y administración) */
+:root{color-scheme:light;--bg:#eceef1;--card:#fff;--ink:#1d2026;--mute:#5f6672;--line:#cfd4db;--acc:#1565c0;--acc2:#e3eefb;--ok:#1b7f45;--warn:#a86a0c;--side:#2f3237;--vis:#39e58c;--bad:#c62828}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{min-height:36px;padding:5px 9px;border:1px solid #b9c0ca;border-radius:4px;background:#fff;font-size:15px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #64a0e8;outline-offset:0;border-color:var(--acc)}button:focus-visible{outline:2px solid #64a0e8}
+.btn{min-height:36px;padding:6px 16px;border:1px solid #b9c0ca;border-radius:4px;background:linear-gradient(#fff,#eef0f3);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#8f98a5}.btn.p{background:var(--acc);border-color:#0d4f9c;color:#fff}.btn.p:hover{background:#1259ab}
+.btn.s{padding:3px 10px;min-height:28px;font-size:12.5px}.btn:disabled{opacity:.5;cursor:default}
+h1{font-size:20px;line-height:1.15;margin:0 0 14px;font-weight:500}h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.muted{color:var(--mute)}.r{text-align:right}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:middle}
+th{font-size:12px;color:#3b4049;font-weight:500;background:#f4f6f8;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:hover{background:#f6f9fd}
+.scroll{overflow-x:auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 160px}.gap{margin-top:12px}
+label{display:block;font-size:12.5px;color:#3b4049;font-weight:500}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11.5px;font-weight:700;background:#fde7e7;color:var(--bad);white-space:nowrap}.tag.ok{background:#e2f4ea;color:var(--ok)}.tag.w{background:#fdf0d9;color:var(--warn)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kpi{flex:1 1 150px}.kpi b{display:block;font-size:22px;font-weight:700}
+.page{display:flex;align-items:center;gap:12px;margin-bottom:14px}.page svg{width:34px;height:34px;flex:none}.page h1{margin:0}
+#toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 18px;border-radius:4px;display:none;z-index:99;max-width:90vw;box-shadow:0 4px 16px #0004}
+#modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:50;padding:14px}
+#modal>.card{width:min(780px,100%);max-height:90vh;overflow:auto;border-radius:4px;border-color:#7d8794;padding:0}
+#modal .mh{background:var(--acc);color:#fff;padding:8px 14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+#modal .mh button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+#mIn{padding:16px}
+.inf{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+.tree{background:#fff;border:1px solid #b9c0ca;padding:8px 4px;font-size:14.5px;align-self:start}
+.tree b{display:block;padding:2px 8px;font-weight:700}.tree button{display:block;background:none;border:0;border-left:1px dotted #9aa0aa;margin-left:14px;padding:3px 10px;cursor:pointer;text-align:left;width:calc(100% - 14px)}
+.tree button.on{background:var(--acc);color:#fff}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;background:#fff;border:1px solid #b9c0ca;padding:16px 14px 14px;position:relative}
+.bots::before{content:attr(data-t);position:absolute;top:-9px;left:10px;background:#fff;padding:0 6px;font-size:12.5px;font-weight:700;letter-spacing:.05em}
+.bots button{background:linear-gradient(#1e74d6,#1565c0);color:#fff;border:1px solid #0d4f9c;padding:9px 10px;font-weight:700;font-size:14px;cursor:pointer;text-align:center}
+.bots button:hover,.bots button.on{background:#0d4f9c}
+@media(max-width:760px){.inf{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body *{visibility:hidden}#ticket,#ticket *{visibility:visible}#ticket{position:absolute;left:0;top:0;width:72mm;font:12px monospace;color:#000}}

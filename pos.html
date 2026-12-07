@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVELLIX POS · Caja</title>
+<meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado.">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: POS de escritorio, como Starlap POS, más nítido
+   IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
+   PICTURE: la facturación con visor negro y total verde
+   COLOUR and TYPE: gris ventana, azul #1565c0, grafito #3a3e45, verde visor; Roboto y Roboto Mono
+   LAYOUT: pantalla completa sin desplazamiento, como un programa de caja */
+body{background:#c9ced6}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#f0a43a 0%,#c76a2b 35%,#38475c 70%,#1f2a38)}
+.win{width:min(440px,100%);background:#f3f4f6;border:1px solid #6d7783;box-shadow:0 18px 50px #0008}
+.win .tb{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #d6dae0;padding:4px 4px 4px 12px;font-size:14px}
+.win .tb i{display:grid;place-items:center;width:34px;height:26px;background:#c42b2b;color:#fff;font-style:normal;font-weight:700}
+.win .ver{text-align:center;color:#6b7280;font-size:13px;margin:12px 0 0}
+.win form{padding:4px 30px 28px}.win svg{display:block;margin:16px auto 0;width:120px;height:120px;filter:drop-shadow(0 4px 4px #0003)}
+.brand{text-align:center;font:900 34px/1 Roboto;letter-spacing:.14em;color:#4a4f57}.brand small{display:block;font:500 10px Roboto;letter-spacing:.24em;color:#8a909a;margin-top:5px}
+.win label{margin-top:14px;font-size:16px;font-weight:700;color:#23272e}.win input{min-height:44px;font-size:17px;border-radius:2px}
+.win .acc{display:block;margin:22px 0 0 auto;width:60%;min-height:46px;font-size:18px;border-radius:2px}
+.lnk{background:none;border:0;color:var(--acc);cursor:pointer;padding:8px 0;text-decoration:underline;font-size:13px}
+#app{height:100vh;display:flex;flex-direction:column;background:#fff}
+#wt{display:flex;align-items:center;gap:8px;background:#fff;padding:3px 10px;font-size:12.5px;color:#30343a;border-bottom:1px solid #dfe2e6}
+#wt svg{width:16px;height:16px}#wt .sp{margin-left:auto;display:flex;gap:8px;align-items:center}#wt select{min-height:26px;padding:1px 6px;font-size:12.5px;width:auto}
+#who b{font-weight:700}#who small{margin-left:6px;color:#6b7280}
+#nav{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid #c5cbd3;padding:0 4px;position:relative;z-index:20}
+#nav .m{position:relative}#nav .m>button{background:none;border:0;padding:6px 11px;cursor:pointer;font-size:14px;color:#20242b}
+#nav .m>button:hover,#nav .m.open>button{background:#cce4f7}
+#nav .dd{position:absolute;top:100%;left:0;min-width:240px;background:#f9f9f9;border:1px solid #9aa3ae;box-shadow:2px 4px 10px #0003;display:none;padding:3px 0}
+#nav .m.open .dd{display:block}
+#nav .dd button,#nav .dd a{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 14px 7px 26px;cursor:pointer;font-size:14px;color:inherit;text-decoration:none}
+#nav .dd button:hover,#nav .dd a:hover{background:#91c9f7}#nav .dd .k{float:right;color:#6b7280;font-size:12px;margin-left:16px}
+#body{flex:1;display:grid;grid-template-columns:170px minmax(0,1fr);min-height:0}
+#logo{display:flex;flex-direction:column;align-items:center;padding-top:18px;background:#fff}#logo svg{width:96px;height:96px}#logo div{font:900 20px Roboto;letter-spacing:.12em;color:#4a4f57}#logo small{font-size:9px;letter-spacing:.18em;color:#8a909a}
+main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
+#status{display:flex;flex-wrap:wrap;background:#e9ebee;color:#20242b;font-size:12px;border-top:1px solid #b9c0ca}
+#status span{padding:3px 12px;border-right:1px solid #b9c0ca}
+.empresa{font:500 30px/1 Roboto;letter-spacing:.02em;margin:4px 0 10px;color:#1d2026}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;height:calc(100vh - 150px);min-height:430px}
+.fact .izq{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;gap:0}
+.fact .cab{display:flex;align-items:end;gap:14px;padding:0 0 6px;flex-wrap:wrap}
+.fact .cab .t{font-size:18px;font-weight:500;letter-spacing:.03em;flex:1;text-align:center}.fact .cab .t select{width:auto;min-height:28px;font-size:16px;border:0;background:transparent;font-weight:500;padding:0}
+.fact .cab label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;flex:0 1 300px}.fact .cab input{font:700 18px 'Roboto Mono',monospace;min-height:38px;background:#e9ebee;border-radius:0}
+.fact .grid{overflow:auto;border:1px solid #8f98a5;background:#fff}
+.fact .grid th{font-size:13px;background:#fff;color:#20242b;position:sticky;top:0;border:1px solid #c3c9d1;font-weight:400}.fact .grid td{font-size:15px;padding:6px 8px;border-bottom:1px solid #eef0f3}
+.fact .grid tr.sel{background:#cce4f7}.fact .grid input{border-radius:0;min-height:28px;width:70px;padding:2px 6px}
+.fact .abajo{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;margin-top:10px}
+.fact .vis{display:grid;grid-template-columns:130px minmax(0,1fr);background:#3d4046;color:#fff;border:2px solid #1d1f23}
+.fact .vis div{padding:6px 12px;border-right:1px solid #55595f}.fact .vis small{display:block;font-size:11px;color:#c4c8ce}
+.fact .vis .q{font:700 34px/1.1 'Roboto Mono',monospace;color:#fff}.fact .vis .n{font:500 22px/1.15 Roboto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fact .vis .n span{display:block;font:700 18px 'Roboto Mono';color:var(--vis)}
+.fact .tots{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;border:1px solid #b9c0ca;padding:8px;background:#fff}
+.fact .tots span{font-size:15px;letter-spacing:.04em}.fact .tots b{font:700 16px 'Roboto Mono';text-align:right;border:1px solid #c3c9d1;background:#f1f3f5;padding:3px 8px}
+.fact .tots b#tot{font-size:24px;color:#0b6b33}
+.fact .der{background:#3d4046;color:#fff;display:flex;flex-direction:column;border:2px solid #1d1f23}
+.fact .keys{padding:8px 10px;font-size:12.5px;line-height:1.7;flex:1;overflow:auto}.fact .keys b{display:inline-block;min-width:58px;font-weight:700}
+.fact .der .btn{margin:8px;min-height:46px;font-size:16px}
+@media(max-width:900px){#body{grid-template-columns:1fr}#logo{display:none}main{padding:10px}.fact{grid-template-columns:1fr;height:auto}.fact .abajo{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-modo="pos">
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset=".55" stop-color="#e8c21a"/><stop offset="1" stop-color="#9c8210"/></linearGradient>
+<symbol id="star" viewBox="0 0 100 100"><path d="M50 4l13.6 29.3 32 3.6-23.8 21.8 6.6 31.6L50 74.2 21.6 90.3l6.6-31.6L4.4 36.9l32-3.6z" fill="url(#gst)" stroke="#8a720a" stroke-width="2"/><path d="M50 4l13.6 29.3L50 50z M95.6 36.9L71.8 58.7 50 50z M78.4 90.3L50 74.2V50z" fill="#fff" opacity=".28"/></symbol></defs></svg>
+<section id="login" hidden>
+  <div class="win">
+    <div class="tb"><span>POS</span><i aria-hidden="true">×</i></div>
+    <p class="ver">AVELLIX POS Versión 1.0 · Mercados Don Manuel</p>
+    <form id="fLogin">
+      <svg aria-hidden="true"><use href="#star"/></svg>
+      <div class="brand">P.O.S.<small>AVELLIX · PUNTO DE VENTA</small></div>
+      <label>Usuario<input id="lEmail" type="email" required autocomplete="username" placeholder="correo"></label>
+      <label>Clave<input id="lPass" type="password" required autocomplete="current-password"></label>
+      <label id="lNomW" hidden>Nombre<input id="lNom"></label>
+      <button class="btn p acc" id="lBtn">Acceder</button>
+      <button type="button" class="lnk" id="lReg">Crear usuario nuevo</button>
+      <p id="lMsg" class="muted" style="margin:4px 0 0"></p>
+    </form>
+  </div>
+</section>
+<div id="app" hidden>
+  <div id="wt"><svg aria-hidden="true"><use href="#star"/></svg><span>AVELLIX POS Versión 1.0 - [FACTURACIÓN]</span><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
+  <nav id="nav">
+    <div class="m"><button>Facturación</button><div class="dd"><button data-v="caja">Facturar<span class="k">F1</span></button><button data-v="devoluciones">Devoluciones<span class="k">Ctrl+D</span></button><button data-v="precios">Consulta precio<span class="k">Ctrl+C</span></button></div></div>
+    <div class="m"><button>Caja</button><div class="dd"><button data-v="turno">Apertura y cierre Z</button><button data-v="tesoreria">Gastos e ingresos</button></div></div>
+    <div class="m"><button>Cartera</button><div class="dd"><button data-v="cartera">Abonos de clientes<span class="k">Ctrl+K</span></button></div></div>
+    <div class="m"><button>Informes</button><div class="dd"><button data-v="informes">Informes de ventas</button></div></div>
+    <div class="m cmp"><button>Ventana</button><div class="dd"><a href="admin.html">Ir a Administración (web)</a></div></div>
+  </nav>
+  <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#star"/></svg><div>P.O.S.</div><small>AVELLIX</small></div><main id="main"></main></div>
+  <div id="status"><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stF"></span></div>
+</div>
+<div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
+<div id="toast"></div>
+<div id="ticket" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

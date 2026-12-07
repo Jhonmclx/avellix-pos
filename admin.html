@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVELLIX · Administración</title>
+<meta name="claude:search" content="Panel web de administración de AVELLIX POS: menú lateral con bandeja principal, inventario, precios, compras, traslados, cartera, informes y configuración; barra superior con la sede y el usuario. Aquí se actualizan productos, costos y precios que luego usa la caja.">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: panel web de gestión, ordenado y tranquilo, como Starlap web pero más claro
+   IDEA: la oficina de compras — carpetas en la barra lateral, documentos en tarjetas blancas
+   PICTURE: la bandeja principal con las ventas del día por sede y las compras pendientes
+   COLOUR and TYPE: fondo gris perla, barra lateral blanca, azul #1565c0 para lo activo; Roboto
+   LAYOUT: barra lateral fija con grupos, barra superior con título de página, contenido en tarjetas */
+:root{--bg:#f3f5f8}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0d47a1,#1565c0 45%,#e9eef6 45%)}
+#login .card{width:min(420px,100%);padding:30px;border-radius:8px;box-shadow:0 12px 40px #0d47a133}
+.lg{display:flex;align-items:center;gap:10px;margin-bottom:6px}.lg svg{width:44px;height:44px}.lg b{font:900 26px Roboto;letter-spacing:.1em}
+#login label{margin-top:12px}#login .p{width:100%;min-height:44px;margin-top:20px;font-size:16px}
+.lnk{background:none;border:0;color:var(--acc);cursor:pointer;padding:8px 0;text-decoration:underline;font-size:13px}
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+#nav{background:#fff;border-right:1px solid #dde2e9;position:sticky;top:0;height:100vh;overflow:auto;padding:12px 10px}
+#nav .lg{padding:4px 8px 14px;border-bottom:1px solid #eef1f5;margin-bottom:8px}#nav .lg b{font-size:20px}#nav .lg small{display:block;font-size:10px;letter-spacing:.16em;color:#8a909a}
+#nav .g{font-size:11px;font-weight:700;letter-spacing:.08em;color:#8a909a;padding:12px 12px 4px}
+#nav button[data-v]{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;text-align:left;padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14.5px;color:#2b2f36}
+#nav button[data-v]::before{content:"";width:7px;height:7px;border-radius:2px;background:#c4cbd5;flex:none}
+#nav button[data-v]:hover{background:#f0f4fa}#nav button.on{background:#e3eefb;color:#0d47a1;font-weight:700}#nav button.on::before{background:var(--acc)}
+#nav a{display:block;margin:14px 12px 0;color:var(--acc);font-size:13.5px}
+#top{display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid #dde2e9;padding:10px 24px;position:sticky;top:0;z-index:10}
+#pgT{font-size:20px;font-weight:500;margin:0;flex:1}
+#top select{width:auto;min-height:32px}#who{text-align:right;line-height:1.2}#who b{display:block;font-size:13px}#who small{font-size:12px;color:#6b7280}
+main{padding:20px 24px}
+#status{display:none}
+@media(max-width:820px){#app{grid-template-columns:1fr}#nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:2px}#nav .g,#nav .lg{width:100%}#nav button[data-v]{width:auto}#top{flex-wrap:wrap;padding:10px}main{padding:14px 10px}}
+</style>
+</head>
+<body data-modo="admin">
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset=".55" stop-color="#e8c21a"/><stop offset="1" stop-color="#9c8210"/></linearGradient>
+<symbol id="star" viewBox="0 0 100 100"><path d="M50 4l13.6 29.3 32 3.6-23.8 21.8 6.6 31.6L50 74.2 21.6 90.3l6.6-31.6L4.4 36.9l32-3.6z" fill="url(#gst)" stroke="#8a720a" stroke-width="2"/><path d="M50 4l13.6 29.3L50 50z M95.6 36.9L71.8 58.7 50 50z M78.4 90.3L50 74.2V50z" fill="#fff" opacity=".28"/></symbol></defs></svg>
+<section id="login" hidden>
+  <form class="card" id="fLogin">
+    <div class="lg"><svg aria-hidden="true"><use href="#star"/></svg><b>AVELLIX</b></div>
+    <p class="muted" style="margin:0 0 8px">Administración · inventario, precios, compras e informes</p>
+    <label>Correo<input id="lEmail" type="email" required autocomplete="username"></label>
+    <label>Clave<input id="lPass" type="password" required autocomplete="current-password"></label>
+    <label id="lNomW" hidden>Nombre<input id="lNom"></label>
+    <button class="btn p" id="lBtn">Acceder</button>
+    <button type="button" class="lnk" id="lReg">Crear usuario nuevo</button>
+    <p id="lMsg" class="muted" style="margin:4px 0 0"></p>
+  </form>
+</section>
+<div id="app" hidden>
+  <nav id="nav">
+    <div class="lg"><svg aria-hidden="true"><use href="#star"/></svg><div><b>AVELLIX</b><small>ADMINISTRACIÓN</small></div></div>
+    <button data-v="bandeja" data-t="Bandeja principal">Bandeja principal</button>
+    <div class="g">INVENTARIO</div>
+    <button data-v="productos" data-t="Administrar inventario" class="cmp">Administrar inventario</button>
+    <button data-v="existencias" data-t="Existencias y kardex">Existencias y kardex</button>
+    <button data-v="promociones" data-t="Promociones" class="cmp">Promociones</button>
+    <div class="g">COMPRAS</div>
+    <button data-v="compras" data-t="Compras" class="cmp">Compras y documento soporte</button>
+    <button data-v="terceros" data-t="Proveedores y clientes">Proveedores y clientes</button>
+    <div class="g">OPERACIÓN</div>
+    <button data-v="traslados" data-t="Traslados realizados">Traslados realizados</button>
+    <button data-v="cartera" data-t="Cartera">Cartera</button>
+    <button data-v="informes" data-t="Informes">Informes</button>
+    <div class="g adm">CONFIGURACIÓN</div>
+    <button data-v="usuarios" data-t="Usuarios" class="adm">Usuarios</button>
+    <button data-v="config" data-t="Configuración" class="adm">Empresa, sedes y báscula</button>
+    <a href="pos.html">Abrir la caja (POS) →</a>
+  </nav>
+  <div>
+    <div id="top"><h1 id="pgT"></h1><label style="display:flex;align-items:center;gap:6px">Sede <select id="selBod"></select></label><div id="who"></div><button class="btn s" id="salir">Salir</button></div>
+    <main id="main"></main>
+    <div id="status"><span id="net"></span></div>
+  </div>
+</div>
+<div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
+<div id="toast"></div>
+<div id="ticket" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
