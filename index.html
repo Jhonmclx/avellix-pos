@@ -15,7 +15,7 @@
    LAYOUT: barra lateral de módulos, área de trabajo amplia, atajos de teclado como Starlap */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1115);--card:light-dark(#fff,#181b22);--ink:light-dark(#14171f,#eceef3);--mute:light-dark(#5d6474,#9aa1b1);--line:light-dark(#e2e5ea,#2a2f3a);--acc:#e0412f;--acc2:light-dark(#fde8e5,#3a1d19);--ok:#1f8a4c;--warn:#b7791f;--side:#14171f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;width:100%}
