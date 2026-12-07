@@ -104,7 +104,7 @@ let carrito=[],lista=1,cliente=null;
 V.caja=async()=>{
   const t=await miTurno();
   if(t&&t.bodega_id!==bodega){bodega=t.bodega_id;store.set('avx_bod',bodega);$('#selBod').value=bodega;estado()}
-  main.innerHTML=`<div class="empresa">${esc(cfg.empresa||'MERCADOS DON MANUEL')}</div><div class="fact"><div class="izq">
+  main.innerHTML=`<div class="empresa">${esc(cfg.empresa||'AVELLIX POS')}</div><div class="fact"><div class="izq">
   <div class="cab"><div class="t">FACTURACIÓN <select id="lst">${[1,2,3,4,5].map(i=>`<option ${i===lista?'selected':''} value="${i}">(precio ${i})</option>`).join('')}</select></div><label>CÓDIGO:<input id="cod" autocomplete="off"></label></div>
   <div class="grid"><table><thead><tr><th style="width:84px">CANT</th><th>ARTÍCULO</th><th class="r">VR UNITARIO</th><th class="r">TOTAL</th><th class="r">Stock</th><th style="width:36px"></th></tr></thead><tbody id="cart"></tbody></table></div>
   <div class="abajo"><div class="vis"><div><small>CANT</small><span class="q" id="vq">0</span></div><div><small>ARTÍCULO</small><div class="n" id="vn">—<span>&nbsp;</span></div></div></div>
