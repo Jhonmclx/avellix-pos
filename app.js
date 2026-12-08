@@ -65,11 +65,12 @@ function pintaNet(){const n=$('#net'),q=cola().length;if(!n)return;n.textContent
 window.addEventListener('online',sincronizar);window.addEventListener('offline',pintaNet);setInterval(sincronizar,30000);
 
 /* ---------- sesión ---------- */
-let registrando=false,recuperando=/type=recovery/.test(location.hash);
+let empresa=null,registrando=false,recuperando=/type=recovery/.test(location.hash);
+if(/registro/.test(location.search))setTimeout(()=>$('#lReg')?.click(),0);
 document.querySelectorAll('.ojo').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';i.focus()});
-$('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando;$('#lBtn').textContent=registrando?'Crear usuario':'Acceder';$('#lReg').textContent=registrando?'Ya tengo usuario':'Crear usuario nuevo'};
+$('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando;$('#lEmpW').hidden=!registrando;$('#lBtn').textContent=registrando?'Crear usuario':'Acceder';$('#lReg').textContent=registrando?'Ya tengo usuario':'Crear usuario nuevo'};
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value,password=$('#lPass').value;$('#lMsg').textContent='…';
-  const r=registrando?await sb.auth.signUp({email,password,options:{data:{nombre:$('#lNom').value}}}):await sb.auth.signInWithPassword({email,password});
+  const r=registrando?(()=>{if(!$('#lEmp').value.trim()){return Promise.resolve({error:{message:'Escriba el código de su supermercado (se lo da el administrador).'}})}return sb.auth.signUp({email,password,options:{data:{nombre:$('#lNom').value,empresa:$('#lEmp').value.trim().toUpperCase()}}})})():await sb.auth.signInWithPassword({email,password});
   if(r.error)return $('#lMsg').textContent=r.error.message;
   if(registrando&&!r.data.session)return $('#lMsg').textContent='Si el correo ya tenía usuario, use "Ya tengo usuario" y entre con su clave. Si es nuevo, un administrador debe aprobarlo antes de entrar.';
   iniciar()};
@@ -80,7 +81,12 @@ async function iniciar(){
   if(recuperando&&!(await nuevaClave()))return;
   const off=store.get('avx_ses');
   try{const {data:p,error}=await sb.from('perfiles').select('*').eq('id',session.user.id).single();if(error)throw error;
-    if(p.rol==='pendiente'){mostrarLogin();$('#lMsg').textContent='Su usuario está pendiente de aprobación por un administrador.';return}
+    if(!p.empresa_id&&!p.dueno){mostrarLogin();$('#lMsg').textContent='Su usuario no tiene supermercado. Pida al administrador el código y regístrese de nuevo, o comuníquese con AVELLIX.';return}
+    if(p.rol==='pendiente'){mostrarLogin();$('#lMsg').textContent='Su usuario está pendiente de aprobación por el administrador de su supermercado.';return}
+    const {data:em}=await sb.from('empresas').select('*').eq('id',p.empresa_id).maybeSingle();
+    if(!p.dueno&&(!em||!em.activa)){mostrarLogin();$('#lMsg').textContent='El servicio de su supermercado está suspendido. Comuníquese con AVELLIX.';return}
+    empresa=em||{id:p.empresa_id,nombre:''};
+    if(store.get('avx_emp')!==p.empresa_id){['avx_cat','avx_cat_ts','avx_carrito','avx_bod','avx_caja','avx_extra','avx_ses','avx_turno','avx_ultf','avx_vend'].forEach(k=>localStorage.removeItem(k));if(cola().length)console.warn('ventas pendientes de otra empresa');store.set('avx_emp',p.empresa_id)}
     yo={...p,email:session.user.email};
     const [b,c,f]=await Promise.all([sb.from('bodegas').select('*').order('id'),sb.from('categorias').select('*').order('nombre'),sb.from('config').select('*')]);
     bodegas=b.data;cats=c.data;cfg=Object.fromEntries(f.data.map(x=>[x.clave,x.valor]));store.set('avx_ses',{yo,bodegas,cats,cfg});
@@ -88,11 +94,11 @@ async function iniciar(){
   bodega=+(store.get('avx_bod')||yo.bodega_id||bodegas[0]?.id);
   $('#selBod').innerHTML=bodegas.filter(b=>b.activa).map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('');
   document.querySelectorAll('#who').forEach(w=>w.innerHTML=`<b>${esc(yo.nombre.toUpperCase())}</b><small>${esc({admin:'Administrador',compras:'Compras',cajero:'Cajero'}[yo.rol]||yo.rol)}</small>`);
-  document.querySelectorAll('.adm').forEach(b=>b.hidden=yo.rol!=='admin');document.querySelectorAll('.cmp').forEach(b=>b.hidden=!['admin','compras'].includes(yo.rol));
+  document.querySelectorAll('.adm').forEach(b=>b.hidden=yo.rol!=='admin');document.querySelectorAll('.own').forEach(b=>b.hidden=!yo.dueno);const en=$('#empN');if(en)en.textContent=(empresa?.nombre||cfg.empresa||'')+(yo.dueno?' · soporte':'');document.querySelectorAll('.cmp').forEach(b=>b.hidden=!['admin','compras'].includes(yo.rol));
   estado();$('#login').hidden=true;$('#app').hidden=false;pintaNet();await cargarExtras();await cargarCatalogo();sincronizar();ir((location.hash||'#'+INICIO).slice(1));
 }
 const MODO=document.body.dataset.modo||'pos',INICIO=MODO==='pos'?'caja':'bandeja';
-const VISTAS={pos:['caja','turno','devoluciones','tesoreria','cartera','informes','precios'],admin:['bandeja','productos','existencias','promociones','compras','terceros','traslados','informes','usuarios','config','cartera','pedidos','parametros','etiquetas','cxp','proveedores','vendedores','bodegas','categorias','medios','cajas','tarifas','retenciones']};
+const VISTAS={pos:['caja','turno','devoluciones','tesoreria','cartera','informes','precios'],admin:['bandeja','productos','existencias','promociones','compras','terceros','traslados','informes','usuarios','config','cartera','pedidos','parametros','etiquetas','cxp','proveedores','vendedores','bodegas','categorias','medios','cajas','tarifas','retenciones','empresas']};
 function estado(){const s=$('#stS'),b=$('#stB');if(s)s.textContent='USUARIO: '+yo.nombre.toUpperCase();if(b)b.textContent='Bodega: '+bnom(bodega)}
 $('#selBod').onchange=e=>{bodega=+e.target.value;store.set('avx_bod',bodega);turno=null;estado();ir(vista)};
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav .m').forEach(m=>m.classList.remove('open'));ir(b.dataset.v)});
@@ -900,9 +906,9 @@ async function listaTerceros(prov){const {data,error}=await sb.from('terceros').
 V.terceros=()=>listaTerceros(false);V.proveedores=()=>listaTerceros(true);
 
 /* ---------- Usuarios ---------- */
-V.usuarios=async()=>{if(!puede('admin'))return ir('bandeja');const {data,error}=await sb.from('perfiles').select('*').order('nombre');if(error)return err(error);
+V.usuarios=async()=>{if(!puede('admin'))return ir('bandeja');const {data,error}=await sb.from('perfiles').select('*').eq('empresa_id',yo.empresa_id).order('nombre');if(error)return err(error);
   const R={admin:'Administrador',compras:'Compras',cajero:'Cajero',pendiente:'Pendiente de aprobar'};
-  main.innerHTML=filtroUI('Usuarios',`<p class="muted" style="margin:6px 0 0;flex:1 1 100%">Cada persona se registra en la entrada con "Crear usuario nuevo". Aquí usted la aprueba dándole un rol y una sede.</p>`).replace(/<button class="btn p nuevo"[^]*?<\/button>/,'');
+  main.innerHTML=filtroUI('Usuarios',`<p class="muted" style="margin:6px 0 0;flex:1 1 100%">Cada persona se registra en la entrada con "Crear usuario nuevo" y el código de su supermercado: <b>${esc(empresa?.codigo||'')}</b>. Aquí usted la aprueba dándole un rol y una sede.</p>`).replace(/<button class="btn p nuevo"[^]*?<\/button>/,'');
   grilla($('#grid'),{cols:[{t:'Nombre',v:u=>u.nombre},{t:'Rol',v:u=>R[u.rol]||u.rol,h:u=>u.rol==='pendiente'?'<span class="tag w">Pendiente de aprobar</span>':esc(R[u.rol]||u.rol)},{t:'Sede',v:u=>bnom(u.bodega_id)||'Todas'}],rows:data,
     edit:u=>{modal(`<h2>Datos del usuario</h2><p><b>${esc(u.nombre)}</b></p><div class="row"><label>Rol<select id="uR">${Object.entries(R).map(([k,n])=>`<option value="${k}" ${k===u.rol?'selected':''}>${n}</option>`).join('')}</select></label><label>Sede<select id="uB"><option value="">Todas</option>${bodegas.map(b=>`<option value="${b.id}" ${b.id===u.bodega_id?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label></div><div class="mfoot"><button class="btn p" id="uG">${ico('save')}Guardar</button></div>`);
       $('#uG').onclick=async()=>{const {error}=await sb.from('perfiles').update({rol:$('#uR').value,bodega_id:+$('#uB').value||null}).eq('id',u.id);if(error)return err(error);cerrar();toast('Usuario actualizado');V.usuarios()}}})};
@@ -1093,6 +1099,32 @@ const r5=art=>cargando(async()=>{const [d,h]=rango(),b=+$('#rB').value||null;
     html:encabezado('Informe de kardex')+`<div class="hper">Generado: ${new Date().toLocaleString('es-CO')} · ${$('#rD').value} a ${$('#rH').value}${art?' · '+esc(art.nombre):''}</div>`+htabla([{t:'Código V',w:'12%'},{t:'Artículo'},{t:'Stock Ant',n:1},{t:'Stock',n:1},{t:'Cantidad',n:1},{t:'Fecha'},{t:'Hora'},{t:'Observación'},{t:'Bodega'}],rows)})});
 
 }
+
+/* ================= AVELLIX · DUEÑO: supermercados clientes ================= */
+V.empresas=async()=>{if(!yo.dueno)return ir('bandeja');
+  const [{data:es,error},{data:us}]=await Promise.all([sb.from('empresas').select('*').order('id'),sb.from('perfiles').select('id,nombre,rol,empresa_id,bodega_id,dueno')]);if(error)return err(error);
+  const n=id=>(us||[]).filter(u=>u.empresa_id===id&&u.rol!=='pendiente').length,pe=id=>(us||[]).filter(u=>u.empresa_id===id&&u.rol==='pendiente').length;
+  const sinEmp=(us||[]).filter(u=>!u.empresa_id&&!u.dueno);
+  main.innerHTML=filtroUI('Supermercados clientes',`<p class="muted" style="margin:6px 0 0;flex:1 1 100%">Cada supermercado tiene un <b>código</b>. Su personal se registra en la entrada con "Crear usuario nuevo" y ese código; el administrador del supermercado (o usted) lo aprueba. Para dar soporte, use "Entrar" y verá el sistema como ese supermercado.</p>`)+(sinEmp.length?`<div class="alertas"><button class="w">${ico('warning')}${sinEmp.length} usuario(s) registrados sin código de supermercado: ${esc(sinEmp.map(u=>u.nombre).join(', '))}. Asígnelos desde "Usuarios" del supermercado.</button></div>`:'');
+  grilla($('#grid'),{rows:es,cols:[{t:'No.',v:e=>e.id},{t:'Supermercado',v:e=>e.nombre,h:e=>`<b>${esc(e.nombre)}</b>${e.id===yo.empresa_id?' <span class="tag ok">Usted está aquí</span>':''}`},{t:'NIT',v:e=>e.nit||''},{t:'Código',v:e=>e.codigo,h:e=>`<code>${esc(e.codigo)}</code>`},{t:'Plan',v:e=>e.plan},{t:'Usuarios',v:e=>n(e.id),n:1},{t:'Por aprobar',v:e=>pe(e.id),h:e=>pe(e.id)?`<span class="tag w">${pe(e.id)}</span>`:'0',n:1},{t:'Contacto',v:e=>[e.contacto,e.telefono].filter(Boolean).join(' · ')},{t:'Estado',v:e=>e.activa?'Activo':'Suspendido',h:e=>e.activa?'<span class="tag ok">Activo</span>':'<span class="tag">Suspendido</span>'}],
+    edit:e=>formEmpresa(e),ver:e=>usuariosEmpresa(e,us||[])});
+  $('#bNuevo').onclick=()=>formEmpresa(null)};
+function formEmpresa(e){const nuevo=!e;e=e||{plan:'supermercado',activa:true};
+  modal(`<h2>${nuevo?'Supermercado nuevo':'Editar '+esc(e.nombre)}</h2><div class="row"><label style="flex:2 1 260px">Nombre *<input id="eN" value="${esc(e.nombre||'')}"></label><label>NIT<input id="eT" value="${esc(e.nit||'')}"></label><label>Código para registrarse *<input id="eC" value="${esc(e.codigo||'')}" ${nuevo?'':'disabled'} placeholder="Ej. LAESTRELLA"></label></div>
+  <div class="row gap"><label>Plan<select id="eP">${[['basico','Básico'],['negocio','Negocio'],['supermercado','Supermercado']].map(([k,t])=>`<option value="${k}" ${k===e.plan?'selected':''}>${t}</option>`).join('')}</select></label><label>Contacto<input id="eK" value="${esc(e.contacto||'')}"></label><label>Teléfono<input id="eF" value="${esc(e.telefono||'')}"></label><label style="flex:2 1 220px">Correo<input id="eM" type="email" value="${esc(e.email||'')}"></label></div>
+  <div class="row gap"><label style="flex:1 1 100%">Notas (contrato, pagos, etc.)<input id="eO" value="${esc(e.notas||'')}"></label>${nuevo?'':`<label class="chk"><input type="checkbox" id="eA" ${e.activa?'checked':''}> Servicio activo (si lo quita, nadie de ese supermercado puede entrar)</label>`}</div>
+  <div class="mfoot">${nuevo?'':`<button class="btn" id="eE">${ico('login')}Entrar a este supermercado</button>`}<button class="btn p" id="eG">${ico('save')}Guardar</button></div>`);
+  if(nuevo)$('#eN').oninput=()=>{$('#eC').value=$('#eN').value.toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'').slice(0,14)};
+  $('#eG').onclick=async()=>{const nom=$('#eN').value.trim(),cod=$('#eC').value.trim().toUpperCase().replace(/\s+/g,'');if(!nom||!cod)return toast('Nombre y código son obligatorios');$('#eG').disabled=true;
+    let id=e.id;if(nuevo){const {data,error}=await sb.rpc('crear_empresa',{p_nombre:nom,p_nit:$('#eT').value,p_codigo:cod,p_plan:$('#eP').value});if(error){$('#eG').disabled=false;return err(/duplicate|unique/.test(error.message)?'Ese código ya existe, use otro':error)}id=data}
+    const {error}=await sb.from('empresas').update({nombre:nom.toUpperCase(),nit:$('#eT').value.trim()||null,plan:$('#eP').value,contacto:$('#eK').value.trim()||null,telefono:$('#eF').value.trim()||null,email:$('#eM').value.trim()||null,notas:$('#eO').value.trim()||null,...(nuevo?{}:{activa:$('#eA').checked})}).eq('id',id);if(error){$('#eG').disabled=false;return err(error)}
+    cerrar();toast(nuevo?'Supermercado creado. Código para registrarse: '+cod:'Guardado');V.empresas()};
+  $('#eE')&&($('#eE').onclick=()=>entrarEmpresa(e))}
+async function entrarEmpresa(e){if(cola().length)return toast('Hay ventas sin subir en este equipo. Espere a tener internet.');
+  const {error}=await sb.from('perfiles').update({empresa_id:e.id}).eq('id',yo.id);if(error)return err(error);toast('Entrando a '+e.nombre+'…');setTimeout(()=>{location.hash='bandeja';location.reload()},600)}
+function usuariosEmpresa(e,us){const R={admin:'Administrador',compras:'Compras',cajero:'Cajero',pendiente:'Pendiente de aprobar'};const l=us.filter(u=>u.empresa_id===e.id||(!u.empresa_id&&!u.dueno));
+  modal(`<h2>Usuarios de ${esc(e.nombre)}</h2><p class="muted">Código para registrarse: <b>${esc(e.codigo)}</b></p><table><thead><tr><th>Nombre</th><th>Rol</th><th></th></tr></thead>${l.map(u=>`<tr><td>${esc(u.nombre)}${u.empresa_id?'':' <span class="tag w">sin supermercado</span>'}${u.dueno?' <span class="tag ok">dueño</span>':''}</td><td><select data-u="${u.id}">${Object.entries(R).map(([k,n])=>`<option value="${k}" ${k===u.rol?'selected':''}>${n}</option>`).join('')}</select></td><td>${u.dueno?'':`<button class="btn s" data-g="${u.id}">Guardar</button>`}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nadie se ha registrado con ese código todavía.</td></tr>'}</table>`);
+  $('#mBody').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const id=b.dataset.g,rol=$('#mBody').querySelector(`[data-u="${id}"]`).value;const {error}=await sb.from('perfiles').update({rol,empresa_id:e.id}).eq('id',id);if(error)return err(error);toast('Usuario actualizado');b.textContent='✓'})}
 
 /* ---------- barra superior: aplicaciones, avatar ---------- */
 if(MODO==='admin'){$('#apps')&&($('#apps').onclick=e=>{e.stopPropagation();$('#appsM').hidden=!$('#appsM').hidden});document.addEventListener('click',e=>{if(!e.target.closest('#appsM'))$('#appsM')&&($('#appsM').hidden=true)});

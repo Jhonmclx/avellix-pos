@@ -6,8 +6,8 @@
 <title>AVELLIX POS · Caja</title>
 <meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=11">
-<link rel="stylesheet" href="login.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="login.css?v=12">
 <style>
 /* VOICE: POS de escritorio, como Starlap POS, más nítido
    IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
@@ -94,6 +94,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
       <label>Correo electrónico *<input id="lEmail" type="email" required autocomplete="username"></label>
       <label>Contraseña *<span class="pw"><input id="lPass" type="password" required autocomplete="current-password"><button type="button" class="ojo" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.3 8.6 1 12c1.3 3.4 5.5 7 11 7s9.7-3.6 11-7c-1.3-3.4-5.5-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></span></label>
       <label id="lNomW" hidden>Nombre<input id="lNom"></label>
+      <label id="lEmpW" hidden>Código del supermercado *<input id="lEmp" autocomplete="off" placeholder="Se lo da el administrador"></label>
       <button class="lgB" id="lBtn">Acceder</button>
       <div class="lgK"><button type="button" id="lReg">Crear usuario nuevo</button><button type="button" id="lOlv">¿Olvidó su clave?</button></div>
       <p id="lMsg"></p>
@@ -121,6 +122,6 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
