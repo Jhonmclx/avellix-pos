@@ -119,17 +119,33 @@ V.caja=async()=>{
   if(!t&&navigator.onLine&&!modoPedido)abrirTurno();
 };
 const stock={};
-async function verStock(p){if(p.id in stock)return;stock[p.id]='…';try{const {data}=await sb.from('existencias').select('cantidad').eq('producto_id',p.id).eq('bodega_id',bodega).maybeSingle();stock[p.id]=data?+data.cantidad:0}catch{stock[p.id]=''}pintaCart()}
-function agregar(p,q=1){const pr=precioDe(p,lista);if(!pr){toast(p.nombre+' no tiene precio');return}const x=carrito.find(i=>i.p.id===p.id&&!i.manual);if(x)x.cant=Math.round((x.cant+q)*1000)/1000;else carrito.push({p,cant:q,precio:pr});pintaCart()}
-function pintaCart(){const t=$('#cart');if(!t)return;
-  t.innerHTML=carrito.map((i,k)=>`<tr class="${k===carrito.length-1?'sel':''}"><td><input type="number" step="any" value="${i.cant}" data-k="${k}" style="width:76px;min-height:30px"></td><td>${esc(i.p.nombre)} ${cat.promos.has(i.p.id)?'<span class="tag ok">PROMO</span>':''}</td><td class="num">${money(i.precio)}</td><td class="num"><b>${money(i.cant*i.precio)}</b></td><td class="num muted">${stock[i.p.id]??''}</td><td><button class="btn s" data-del="${k}" aria-label="Quitar">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted" style="padding:50px 8px;text-align:center">Escanee o escriba un código para empezar.</td></tr>';
-  const tot=carrito.reduce((s,i)=>s+i.cant*i.precio,0),iva=carrito.reduce((s,i)=>s+i.cant*i.precio*(1-1/(1+i.p.iva/100)),0),u=carrito.at(-1);
+async function verStock(p){if(p.id in stock)return;stock[p.id]='…';try{const {data}=await sb.from('existencias').select('cantidad').eq('producto_id',p.id).eq('bodega_id',bodega).maybeSingle();stock[p.id]=data?+data.cantidad:0}catch{stock[p.id]=''}
+  const t=$('#cart');if(t)carrito.forEach((it,k)=>{if(it.p.id===p.id){const c=t.querySelector(`tr[data-k="${k}"] .st`);if(c)c.textContent=stock[p.id]}})}
+let cambio=-1;
+function agregar(p,q=1){const pr=precioDe(p,lista);if(!pr){toast(p.nombre+' no tiene precio');return}let k=carrito.findIndex(i=>i.p.id===p.id&&!i.manual);
+  if(k>-1)carrito[k].cant=Math.round((carrito[k].cant+q)*1000)/1000;else{carrito.push({p,cant:q,precio:pr});k=carrito.length-1}
+  if(k!==carrito.length-1){const [x]=carrito.splice(k,1);carrito.push(x);cambio=-2}else cambio=k;pintaCart()}
+/* la factura se pinta por partes: con 300 o 500 artículos sigue igual de rápida */
+const filaCart=(i,k,ult)=>`<tr data-k="${k}" class="${ult?'sel':''}"><td><input type="number" step="any" value="${i.cant}" data-k="${k}" style="width:76px;min-height:30px"></td><td>${esc(i.p.nombre)} ${cat.promos.has(i.p.id)?'<span class="tag ok">PROMO</span>':''}</td><td class="num">${money(i.precio)}</td><td class="num"><b>${money(i.cant*i.precio)}</b></td><td class="num muted st">${stock[i.p.id]??''}</td><td><button class="btn s" data-del="${k}" aria-label="Quitar">✕</button></td></tr>`;
+let guardaCart=null;
+function pintaCart(){const t=$('#cart');if(!t)return;const n=carrito.length,filas=t.querySelectorAll('tr[data-k]');
+  if(!n)t.innerHTML='<tr><td colspan="6" class="muted" style="padding:50px 8px;text-align:center">Escanee o escriba un código para empezar.</td></tr>';
+  else if(cambio>=0&&cambio===n-1&&filas.length===n-1){t.querySelector('tr.sel')?.classList.remove('sel');t.insertAdjacentHTML('beforeend',filaCart(carrito[n-1],n-1,true))}
+  else if(cambio>=0&&cambio===n-1&&filas.length===n){t.querySelector('tr.sel')?.classList.remove('sel');filas[n-1].outerHTML=filaCart(carrito[n-1],n-1,true)}
+  else t.innerHTML=carrito.map((i,k)=>filaCart(i,k,k===n-1)).join('');
+  cambio=-1;
+  if(!t._del){t._del=1;
+    t.addEventListener('change',e=>{const x=e.target.closest('input[data-k]');if(!x)return;const k=+x.dataset.k,v=+x.value;if(v>0){carrito[k].cant=v;cambio=-2}else carrito.splice(k,1);pintaCart()});
+    t.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;carrito.splice(+b.dataset.del,1);pintaCart();$('#cod')?.focus()})}
+  let tot=0,iva=0;for(const i of carrito){const v=i.cant*i.precio;tot+=v;iva+=v*(1-1/(1+i.p.iva/100))}const u=carrito[n-1];
   $('#tot').textContent=money(tot);$('#sSub').textContent=money(tot-iva);$('#sIva').textContent=money(iva);
   $('#vq').textContent=u?u.cant:0;$('#vn').innerHTML=u?`${esc(u.p.nombre)}<span>${money(u.precio)}</span>`:'—<span>&nbsp;</span>';
-  t.querySelectorAll('input').forEach(n=>n.onchange=()=>{const v=+n.value;if(v>0)carrito[n.dataset.k].cant=v;else carrito.splice(n.dataset.k,1);pintaCart()});
-  t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{carrito.splice(b.dataset.del,1);pintaCart();$('#cod').focus()});
-  carrito.forEach(i=>verStock(i.p));const g=t.closest('.grid');if(g)g.scrollTop=g.scrollHeight;
+  if(u)verStock(u.p);const g=t.closest('.grid');if(g)g.scrollTop=g.scrollHeight;
+  clearTimeout(guardaCart);guardaCart=setTimeout(()=>store.set('avx_carrito',{b:bodega,items:carrito.map(i=>({id:i.p.id,cant:i.cant,precio:i.precio,manual:!!i.manual})),cli:cliente,ped:pedidoActual?{id:pedidoActual.id,consecutivo:pedidoActual.consecutivo,vendedor_id:pedidoActual.vendedor_id}:null}),400);
 }
+/* si se cierra el navegador o se va la luz, la factura en curso se recupera */
+function recuperaCart(){if(carrito.length)return;const s=store.get('avx_carrito');if(!s||s.b!==bodega||!s.items?.length)return;
+  carrito=s.items.map(x=>({p:cat.prods.get(x.id),cant:x.cant,precio:x.precio,manual:x.manual})).filter(x=>x.p);cliente=s.cli||null;pedidoActual=s.ped||null;if(carrito.length)toast('Se recuperó la factura que estaba en curso ('+carrito.length+' artículos)')}
 async function verVenta(v){modal(`<h2>Venta #${v.consecutivo} · ${money(v.total)} ${v.estado==='anulada'?'<span class="tag">Anulada</span>':''}</h2><p class="muted">${fecha(v.fecha)} · ${esc(v.forma_pago)}</p><table>${v.venta_items.map(i=>`<tr><td>${+i.cantidad}</td><td>${esc(i.nombre)}</td><td class="num">${money(i.cantidad*i.precio)}</td></tr>`).join('')}</table><div class="row gap"><button class="btn" id="rp">Reimprimir</button>${puede('admin')&&v.estado==='activa'?'<button class="btn" id="an">Anular venta</button>':''}</div>`);
   $('#rp').onclick=()=>imprimir({titulo:'Copia venta #'+v.consecutivo,items:v.venta_items,total:v.total,descuento:v.descuento,recibido:v.recibido??v.total,fp:v.forma_pago});
   $('#an')&&($('#an').onclick=async()=>{const {error}=await sb.rpc('anular_venta',{p_id:v.id});if(error)return err(error);cerrar();toast('Venta anulada y existencias devueltas')})}
@@ -198,20 +214,45 @@ V.productos=async()=>{
   $('#pe')&&($('#pe').onclick=()=>csv('productos',[['codigo','nombre','categoria','iva','costo_antes_iva','utilidad1','precio1','precio2','precio3'],...[...cat.prods.values()].map(p=>[p.codigos?.[0]?.codigo,p.nombre,cats.find(c=>c.id===p.categoria_id)?.nombre||'',p.iva,p.costo,p.utilidad[0],p.precios[0],p.precios[1],p.precios[2]])]));
   $('#pi')&&($('#pi').onclick=importar);
 };
-function importar(){modal(`<h2>Importar productos</h2><p class="muted">Suba el archivo de Excel (.xlsx) o CSV. Columnas en este orden, con fila de títulos: <b>código, nombre, IVA, costo antes de IVA, % utilidad, categoría</b>. Si el código ya existe, se actualiza el producto.</p><input type="file" id="fi" accept=".xlsx,.xls,.csv,.txt"><div id="fpv" class="scroll gap"></div><p id="fm" class="muted"></p><button class="btn p" id="fg" disabled>Importar</button>`);
-  let filas=[];$('#fi').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$('#fm').textContent='Leyendo…';
-    try{if(/\.xlsx?$/i.test(fl.name)){if(!window.XLSX)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('No se pudo cargar el lector de Excel'));document.head.appendChild(sc)});
-        const wb=XLSX.read(await fl.arrayBuffer(),{type:'array'});filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).slice(1).map(r=>r.map(x=>String(x).trim()))}
-      else{const t=await fl.text();if(/[\u0000-\u0008]/.test(t.slice(0,2000)))throw new Error('El archivo no es texto. Si es Excel, guárdelo como .xlsx');const sep=t.split('\n')[0].includes(';')?';':',';filas=t.split(/\r?\n/).slice(1).filter(Boolean).map(l=>l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim()))}
-      filas=filas.filter(f=>f[0]&&f[1]&&!/[\uFFFD\u0000-\u0008]/.test(f[0]+f[1]));
-      $('#fpv').innerHTML=filas.length?`<table><thead><tr><th>Código</th><th>Nombre</th><th>IVA</th><th class="r">Costo</th><th>% Util.</th><th>Categoría</th></tr></thead>${filas.slice(0,5).map(f=>`<tr>${[0,1,2,3,4,5].map(i=>`<td>${esc(f[i]||'')}</td>`).join('')}</tr>`).join('')}</table><p class="muted">Vista previa de las primeras 5 filas.</p>`:'';
-      $('#fm').textContent=filas.length?filas.length+' productos listos para importar.':'No se encontraron filas con código y nombre.';$('#fg').disabled=!filas.length}
-    catch(x){filas=[];$('#fg').disabled=true;$('#fm').textContent=x.message}};
-  $('#fg').onclick=async()=>{$('#fg').disabled=true;let n=0,u=0;const catId=async nm=>{if(!nm)return null;let c=cats.find(x=>x.nombre===nm.toUpperCase());if(!c){const {data}=await sb.from('categorias').insert({nombre:nm.toUpperCase()}).select().single();if(data){cats.push(data);c=data}}return c?.id||null};
-    for(const f of filas){const [codigo,nombre,iva,costo,util,catn]=f;const row={nombre,iva:[0,5,19].includes(+iva)?+iva:19,costo:+String(costo).replace(/\./g,'').replace(',','.')||0,utilidad:[+String(util).replace(',','.')||20,0,0,0,0,0],precios:[0,0,0,0,0,0],categoria_id:await catId(catn)};
-      const ex=await porCodigo(codigo);if(ex){await sb.from('productos').update(row).eq('id',ex.id);u++}else{const {data,error}=await sb.from('productos').insert(row).select('id').single();if(!error){await sb.from('codigos').insert({codigo,producto_id:data.id,principal:true});n++}}
-      if((n+u)%25===0)$('#fm').textContent=`Importando… ${n+u} de ${filas.length}`}
-    cerrar();toast(`${n} nuevos, ${u} actualizados`);cargarCatalogo()}}
+function importar(){modal(`<h2>Importar artículos</h2><p class="muted" style="margin-top:0">Suba el Excel (.xls o .xlsx) o CSV. Sirve tal cual el listado que exporta Starlap. Las columnas se reconocen por su título: <b>Código, Artículo o Nombre, Unidad, IVA, Costo, Precio 1, Precio 2, Precio 3, Categoría, Utilidad</b>. Si el código ya existe, el artículo se actualiza solo con las columnas que traiga el archivo.</p><input type="file" id="fi" accept=".xlsx,.xls,.csv,.txt"><div id="fpv" class="scroll gap"></div><p id="fm" class="muted"></p><div class="mfoot"><button class="btn p" id="fg" disabled>Importar</button></div>`);
+  let filas=[],tiene={};
+  const nrm=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+  const nume=x=>{if(typeof x==='number')return x;let t=String(x??'').replace(/[$\s%]/g,'');if(!t)return 0;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else t=t.replace(',','.');return +t||0};
+  const und=x=>{const u=nrm(x);if(!u||/^(u|un|und|uni|unid|unsd|ubid|uind|inud|umnd|ud|una|unidad|unidades)$/.test(u))return 'Und';if(/^(kg|kilo|kilos|kilogramo)$/.test(u))return 'Kg';if(/^(bot|bote|botella)$/.test(u))return 'Botella';if(/^(lb|libra)$/.test(u))return 'Lb';return String(x).trim().charAt(0).toUpperCase()+String(x).trim().slice(1).toLowerCase()};
+  const xlsx=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('No se pudo cargar el lector de Excel. Revise el internet.'));document.head.appendChild(sc)});
+  $('#fi').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$('#fm').textContent='Leyendo…';$('#fg').disabled=true;
+    try{let m;if(/\.xlsx?$/i.test(fl.name)){await xlsx();const wb=XLSX.read(await fl.arrayBuffer(),{type:'array'});m=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+      else{const t=await fl.text();if(/[\u0000-\u0008]/.test(t.slice(0,2000)))throw new Error('El archivo no es texto. Si es de Excel, súbalo como .xls o .xlsx');const sep=t.split('\n')[0].includes(';')?';':(t.split('\n')[0].includes('\t')?'\t':',');m=t.split(/\r?\n/).map(l=>l.split(sep).map(x=>x.replace(/^"|"$/g,'')))}
+      let hi=m.slice(0,15).findIndex(r=>r.some(c=>/^(codigo|cod|codigobarras|codbarra|codigodebarras|plu)$/.test(nrm(c))));const H=hi>-1?m[hi].map(nrm):[];
+      const col=re=>H.findIndex(h=>re.test(h));
+      const ix=hi>-1?{cod:col(/^(codigo|cod|codigobarras|codbarra|codigodebarras|plu)$/),nom:col(/^(articulo|nombre|descripcion|producto|nombrearticulo)$/),und:col(/^(unidad|und|unidaddeventa|um)$/),iva:col(/^(iva|impuesto|tarifa|tarifaiva|iva%)$/),cos:col(/^(costo|costoai|costoantesiva|costoantesdeiva|costoantesdeimpuestos|costounitario)$/),cdi:col(/^(costodi|costoconiva|costodespuesdeiva|costodespuesdeimpuestos)$/),p1:col(/^(precio1|precio|preciodeventa|pv|pvp)$/),p2:col(/^precio2$/),p3:col(/^precio3$/),cat:col(/^(categoria|grupo|linea|familia)$/),uti:col(/^(utilidad|util|margen|utilidad1)$/)}
+        :{cod:0,nom:1,iva:2,cos:3,uti:4,cat:5,und:-1,cdi:-1,p1:-1,p2:-1,p3:-1};
+      if(ix.cod<0||ix.nom<0)throw new Error('No encontré las columnas de código y nombre en el archivo.');
+      tiene=Object.fromEntries(Object.entries(ix).map(([k,v])=>[k,v>-1]));const v=(r,k)=>ix[k]>-1?r[ix[k]]:'';
+      const vistos=new Set();filas=m.slice(hi+1).map(r=>({cod:String(v(r,'cod')).trim(),nom:String(v(r,'nom')).trim().replace(/\s+/g,' '),und:v(r,'und'),iva:v(r,'iva'),cos:v(r,'cos'),cdi:v(r,'cdi'),p1:v(r,'p1'),p2:v(r,'p2'),p3:v(r,'p3'),cat:String(v(r,'cat')).trim(),uti:v(r,'uti')}))
+        .filter(f=>f.cod&&f.nom&&!/[�\u0000-\u0008]/.test(f.cod+f.nom)&&!vistos.has(f.cod)&&vistos.add(f.cod));
+      $('#fpv').innerHTML=filas.length?`<table><thead><tr><th>Código</th><th>Artículo</th><th>Und</th><th class="r">IVA</th><th class="r">Costo</th><th class="r">Precio 1</th><th class="r">Precio 2</th><th class="r">Precio 3</th><th>Categoría</th></tr></thead>${filas.slice(0,5).map(f=>`<tr><td>${esc(f.cod)}</td><td>${esc(f.nom)}</td><td>${esc(und(f.und))}</td><td class="num">${tiene.iva?nume(f.iva):'—'}</td><td class="num">${tiene.cos||tiene.cdi?money(nume(f.cos)||nume(f.cdi)):'—'}</td><td class="num">${tiene.p1?money(nume(f.p1)):'—'}</td><td class="num">${tiene.p2?money(nume(f.p2)):'—'}</td><td class="num">${tiene.p3?money(nume(f.p3)):'—'}</td><td>${esc(f.cat||'GENERAL')}</td></tr>`).join('')}</table><p class="muted" style="font-size:12px">Vista previa de las primeras 5 filas.${tiene.iva?'':' El archivo no trae IVA: los nuevos quedan como Excluidos hasta que liquide una factura de compra.'}${tiene.cos||tiene.cdi?'':' No trae costo: se completa al liquidar facturas de compra.'}</p>`:'';
+      $('#fm').textContent=filas.length?filas.length.toLocaleString('es-CO')+' artículos listos para importar.':'No se encontraron filas con código y nombre.';$('#fg').disabled=!filas.length}
+    catch(x){filas=[];$('#fpv').innerHTML='';$('#fm').textContent=x.message}};
+  $('#fg').onclick=async()=>{$('#fg').disabled=true;$('#fi').disabled=true;const msg=t=>$('#fm').textContent=t;
+    try{msg('Preparando categorías…');const catIds={};for(const nm of new Set(filas.map(f=>(f.cat||'GENERAL').toUpperCase()))){let c=cats.find(x=>x.nombre===nm);if(!c){const {data,error}=await sb.from('categorias').insert({nombre:nm}).select().single();if(error)throw error;cats.push(data);c=data}catIds[nm]=c.id}
+      msg('Buscando códigos existentes…');const ex=new Map();for(let i=0;;i+=1000){const {data,error}=await sb.from('codigos').select('codigo,producto_id').range(i,i+999);if(error)throw error;data.forEach(x=>ex.set(x.codigo,x.producto_id));if(data.length<1000)break}
+      const fila=f=>{const r={nombre:f.nom.toUpperCase()===f.nom?f.nom:f.nom};if(tiene.und)r.unidad=und(f.und);if(tiene.cat)r.categoria_id=catIds[(f.cat||'GENERAL').toUpperCase()];
+        let iva=null;if(tiene.iva){const t=Math.round(nume(f.iva)<1&&nume(f.iva)>0?nume(f.iva)*100:nume(f.iva));iva=[0,5,19].includes(t)?t:0;r.iva=iva}
+        if(tiene.cos||tiene.cdi){const c=nume(f.cos)||nume(f.cdi)/(1+(iva??0)/100);r.costo=Math.round(c*100)/100}
+        if(tiene.p1||tiene.p2||tiene.p3){r.precios=[nume(f.p1),nume(f.p2),nume(f.p3),0,0,0];r.utilidad=[0,0,0,0,0,0]}
+        else if(tiene.uti){r.utilidad=[nume(f.uti),0,0,0,0,0]}return r};
+      const nuevos=filas.filter(f=>!ex.has(f.cod)),viejos=filas.filter(f=>ex.has(f.cod));let n=0,u=0;
+      for(let i=0;i<nuevos.length;i+=500){const lote=nuevos.slice(i,i+500);
+        const {data,error}=await sb.from('productos').insert(lote.map(f=>({iva:0,costo:0,utilidad:[0,0,0,0,0,0],precios:[0,0,0,0,0,0],unidad:'Und',categoria_id:catIds.GENERAL??null,activo:true,...fila(f)}))).select('id');if(error)throw error;
+        const {error:e2}=await sb.from('codigos').insert(lote.map((f,k)=>({codigo:f.cod,producto_id:data[k].id,principal:true})));if(e2)throw e2;
+        n+=lote.length;msg(`Creando artículos… ${n.toLocaleString('es-CO')} de ${nuevos.length.toLocaleString('es-CO')}`)}
+      const act=new Map();if(viejos.length){msg('Leyendo artículos existentes…');for(let i=0;;i+=1000){const {data,error}=await sb.from('productos').select('*').order('id').range(i,i+999);if(error)throw error;data.forEach(p=>act.set(p.id,p));if(data.length<1000)break}}
+      for(let i=0;i<viejos.length;i+=500){const lote=viejos.slice(i,i+500).filter(f=>act.has(ex.get(f.cod)));
+        const {error}=await sb.from('productos').upsert(lote.map(f=>{const {actualizado,creado,...base}=act.get(ex.get(f.cod));return {...base,...fila(f)}}),{onConflict:'id'});if(error)throw error;
+        u+=lote.length;msg(`Actualizando… ${u.toLocaleString('es-CO')} de ${viejos.length.toLocaleString('es-CO')}`)}
+      cerrar();toast(`Listo: ${n.toLocaleString('es-CO')} artículos nuevos y ${u.toLocaleString('es-CO')} actualizados`);await cargarCatalogo();if(vista==='productos'||vista==='bandeja')ir(vista)}
+    catch(x){$('#fg').disabled=false;$('#fi').disabled=false;msg('Error: '+(x.message||x))}}}
 
 /* ================= PROMOCIONES ================= */
 V.promociones=async()=>{
@@ -233,7 +274,7 @@ V.compras=async()=>{
 };
 async function compra(id,tipo){
   let c,items=[];
-  if(id){const {data}=await sb.from('compras').select('*,terceros(nit,nombre),compra_items(*,productos('+SELP+'))').eq('id',id).single();c=data;items=data.compra_items.map(i=>({p:i.productos,cant:+i.cantidad,costo:+i.costo,iva:+i.iva,ant:i.costo_anterior}))}
+  if(id){const {data}=await sb.from('compras').select('*,terceros(nit,nombre),compra_items(*,productos('+SELP+'))').eq('id',id).single();c=data;items=data.compra_items.map(i=>({p:i.productos,cant:+i.cantidad,costo:+i.costo,iva:+i.iva,ant:i.costo_anterior,pn:+i.precio_nuevo||null,p1:+i.precio1||0}))}
   else c={estado:'borrador',tipo_costo:'despues',bodega_id:bodega,tipo};
   const ro=c.estado!=='borrador';
   main.innerHTML=`<h1>${c.tipo==='soporte'?'Documento soporte':'Compra'} ${id||'nueva'} ${ro?'<span class="tag ok">'+c.estado+'</span>':''}</h1>
@@ -241,19 +282,23 @@ async function compra(id,tipo){
   <label>Bodega<select id="cB" ${ro?'disabled':''}>${bodegas.map(b=>`<option value="${b.id}" ${b.id===c.bodega_id?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label>
   <label>Costo digitado<select id="cTC" ${ro?'disabled':''}><option value="despues" ${c.tipo_costo==='despues'?'selected':''}>Después de impuesto</option><option value="antes" ${c.tipo_costo==='antes'?'selected':''}>Antes de impuesto</option></select></label></div></div>
   ${ro?'':`<div class="card gap"><div class="row"><label style="flex:2">Código<input id="cC" autocomplete="off"></label><label>Cantidad<input id="cQ" type="number" step="any" value="1"></label><label>Costo unitario de la factura<input id="cK" type="number" step="any" placeholder="vacío = costo actual"></label><button class="btn" id="cBN">Buscar nombre (F3)</button></div><p class="muted" style="margin:8px 0 0;font-size:13px">Enter en código pasa a cantidad, Enter en cantidad pasa a costo, Enter en costo agrega. Si el código no existe, se abre el formulario para crearlo. El borrador se guarda solo.</p></div>`}
-  <div class="card scroll gap"><table><thead><tr><th>#</th><th>Artículo</th><th class="r">Cant</th><th class="r">Costo + IVA anterior</th><th class="r">Costo + IVA nuevo</th><th class="r">Dif.</th><th class="r">Precio 1 nuevo</th><th class="r">Subtotal</th><th></th></tr></thead><tbody id="cI"></tbody></table></div>
+  <div class="card scroll gap"><table><thead><tr><th>#</th><th>Artículo</th><th class="r">Cant</th><th>IVA</th><th class="r">Costo + IVA anterior</th><th class="r">Costo + IVA nuevo</th><th class="r">Dif.</th><th class="r">Precio 1 actual</th><th class="r">Precio 1 nuevo</th><th class="r">Margen</th><th class="r">Subtotal</th><th></th></tr></thead><tbody id="cI"></tbody></table></div>
   <div class="row gap" id="cRet" style="align-items:center"></div><div class="row" style="margin-top:14px;justify-content:space-between"><div style="font-size:24px;font-weight:800">Total <span id="cTot" style="color:var(--acc)"></span></div><div class="row">${ro?'<button class="btn" id="cV">Volver</button>':'<button class="btn" id="cS">Guardar borrador</button><button class="btn p" id="cGn">Liquidar y generar</button>'}</div></div>`;
   let auto=null;const tot=()=>Math.ceil(items.reduce((s,i)=>s+i.cant*i.costo*(1+i.iva/100),0));
   function retPinta(){const box=$('#cRet');if(!box)return;const base=items.reduce((s,i)=>s+i.cant*i.costo,0),iva=tot()-base;
     if(!box.dataset.init){box.dataset.init=1;box.innerHTML=retenciones.filter(r=>r.activa).map(r=>`<label class="chk"><input type="checkbox" data-r="${r.id}" ${ro?'disabled':''} ${+c['rete'+r.tipo]>0?'checked':''}> ${esc(r.descripcion)}</label>`).join('')+'<span id="cNeto" style="margin-left:auto;font-weight:700"></span>';box.querySelectorAll('input').forEach(x=>x.onchange=()=>pinta())}
     const v={fuente:0,ica:0,iva:0};box.querySelectorAll('input:checked').forEach(x=>{const r=retenciones.find(y=>y.id==x.dataset.r);if(!r)return;const bb=r.tipo==='iva'?iva:base;if(bb>=+r.base_minima)v[r.tipo]+=Math.round(bb*r.porcentaje/100)});
     c._ret=v;const tr=v.fuente+v.ica+v.iva;$('#cNeto').textContent=tr?`Retenciones ${money(tr)} · Neto a pagar ${money(tot()-tr)}`:''}
-  const pinta=()=>{$('#cI').innerHTML=items.map((i,k)=>{const prev=(ro?i.ant:i.p.costo)*(1+i.iva/100),nuevo=i.costo*(1+i.iva/100),d=prev?((nuevo-prev)/prev*100):0,p1=i.p.utilidad[0]>0?Math.ceil(nuevo*(1+i.p.utilidad[0]/100)/100)*100:0;
-    return `<tr><td>${k+1}</td><td>${esc(i.p.nombre)}</td><td class="num">${ro?i.cant:`<input type="number" step="any" value="${i.cant}" data-q="${k}" style="width:80px;min-height:32px">`}</td><td class="num">${money(prev)}</td><td class="num">${ro?money(nuevo):`<input type="number" step="any" value="${Math.round(nuevo*100)/100}" data-c="${k}" style="width:110px;min-height:32px">`}</td><td class="num">${Math.abs(d)>10?`<span class="tag">${d>0?'+':''}${d.toFixed(0)}%</span>`:d.toFixed(1)+'%'}</td><td class="num">${money(p1)}</td><td class="num">${money(i.cant*nuevo)}</td><td>${ro?'':`<button class="btn s" data-x="${k}" aria-label="Quitar">✕</button>`}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Agregue los artículos de la factura.</td></tr>';
+  const ivasC=[...new Set([0,5,19,...tarifas.filter(t=>t.tipo==='iva').map(t=>+t.porcentaje)])];
+  const pAuto=i=>i.p.utilidad?.[0]>0?precioCalc(i.costo,i.iva,+i.p.utilidad[0],i.p.ibua,i.p.inc,i.p.aproxima!==false):+i.p.precios?.[0]||0;
+  const pinta=()=>{$('#cI').innerHTML=items.map((i,k)=>{const prev=ro?(+i.ant||0)*(1+i.iva/100):(+i.p.costo||0)*(1+(+i.p.iva||0)/100),nuevo=i.costo*(1+i.iva/100),d=prev?((nuevo-prev)/prev*100):0,p1=ro?(i.pn||i.p1):(i.pn??pAuto(i)),neto=p1-(+i.p.ibua||0)-(+i.p.inc||0),mg=neto>0?(neto-nuevo)/neto*100:null;
+    return `<tr><td>${k+1}</td><td>${esc(i.p.nombre)}</td><td class="num">${ro?i.cant:`<input type="number" step="any" value="${i.cant}" data-q="${k}" style="width:80px;min-height:32px">`}</td><td>${ro?(i.iva?i.iva+'%':'Excl.'):`<select data-iv="${k}" style="width:auto;min-height:32px">${ivasC.map(v=>`<option value="${v}" ${v==i.iva?'selected':''}>${v?v+'%':'Excl.'}</option>`).join('')}</select>`}</td><td class="num">${money(prev)}</td><td class="num">${ro?money(nuevo):`<input type="number" step="any" value="${Math.round(nuevo*100)/100}" data-c="${k}" style="width:110px;min-height:32px">`}</td><td class="num">${!prev?'nuevo':Math.abs(d)>10?`<span class="tag">${d>0?'+':''}${d.toFixed(0)}%</span>`:d.toFixed(1)+'%'}</td><td class="num muted">${money(i.p.precios?.[0])}</td><td class="num">${ro?money(p1):`<input type="number" step="any" value="${Math.round(p1)}" data-pn="${k}" style="width:110px;min-height:32px;${i.pn!=null?'font-weight:700':''}" title="${i.pn!=null?'Precio puesto a mano':'Precio calculado'}">`}</td><td class="num">${mg==null?'—':mg<0?`<span class="tag">${pct(mg)}</span>`:mg<8?`<span class="tag w">${pct(mg)}</span>`:pct(mg)}</td><td class="num">${money(i.cant*nuevo)}</td><td>${ro?'':`<button class="btn s" data-x="${k}" aria-label="Quitar">✕</button>`}</td></tr>`}).join('')||'<tr><td colspan="12" class="muted">Agregue los artículos de la factura.</td></tr>';
     $('#cTot').textContent=money(tot());retPinta();
     $('#cI').querySelectorAll('[data-q]').forEach(n=>n.onchange=()=>{items[n.dataset.q].cant=+n.value;pinta()});
     $('#cI').querySelectorAll('[data-c]').forEach(n=>n.onchange=()=>{const i=items[n.dataset.c];i.costo=+n.value/(1+i.iva/100);pinta()});
     $('#cI').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{items.splice(b.dataset.x,1);pinta()});
+    $('#cI').querySelectorAll('[data-iv]').forEach(n=>n.onchange=()=>{const i=items[n.dataset.iv],ci=i.costo*(1+i.iva/100);i.iva=+n.value;i.costo=ci/(1+i.iva/100);pinta()});
+    $('#cI').querySelectorAll('[data-pn]').forEach(n=>n.onchange=()=>{const i=items[n.dataset.pn];i.pn=+n.value>0?+n.value:null;pinta()});
     if(!ro){clearTimeout(auto);auto=setTimeout(()=>{if(items.length&&terceroId)guardar(true)},2500)}};
   if(ro){pinta();$('#cV').onclick=()=>ir('compras');return}
   let terceroId=c.tercero_id||null;pinta();
@@ -269,7 +314,7 @@ async function compra(id,tipo){
     const row={tercero_id:terceroId,numero_factura:$('#cF').value.replace(/\D/g,'')||null,bodega_id:+$('#cB').value,tipo_costo:$('#cTC').value,tipo:c.tipo||'compra',total:tot(),fecha_factura:$('#cFF').value||null,vence:$('#cVe').value||null,retefuente:c._ret?.fuente||0,reteica:c._ret?.ica||0,reteiva:c._ret?.iva||0};
     const r=id?await sb.from('compras').update(row).eq('id',id):await sb.from('compras').insert(row).select('id').single();
     if(r.error){err(/compras_unica/.test(r.error.message)?'Esa factura de ese proveedor ya está cargada':r.error);return null}id=id||r.data.id;
-    await sb.from('compra_items').delete().eq('compra_id',id);if(items.length){const r2=await sb.from('compra_items').insert(items.map(i=>({compra_id:id,producto_id:i.p.id,cantidad:i.cant,costo:i.costo,iva:i.iva})));if(r2.error){err(r2.error);return null}}
+    await sb.from('compra_items').delete().eq('compra_id',id);if(items.length){const r2=await sb.from('compra_items').insert(items.map(i=>({compra_id:id,producto_id:i.p.id,cantidad:i.cant,costo:i.costo,iva:i.iva,precio_nuevo:i.pn||null})));if(r2.error){err(r2.error);return null}}
     return id};
   $('#cS').onclick=async()=>{if(await guardar()){toast('Borrador guardado');ir('compras')}};
   $('#cGn').onclick=async()=>{if(!items.length)return toast('No hay artículos');const altas=items.filter(i=>i.p.costo&&Math.abs(i.costo-i.p.costo)/i.p.costo>.1);
@@ -480,7 +525,7 @@ async function cargarPedido(){if(carrito.length)return toast('Termine o borre la
   $('#pdn')&&($('#pdn').focus(),$('#pdn').onkeydown=e=>{if(e.key==='Enter')usar(data.find(d=>d.consecutivo==+e.target.value))})}
 async function pintaPedidos(){const s=$('#stP');if(!s||!yo)return;try{const {count}=await sb.from('pedidos').select('id',{count:'exact',head:true}).eq('estado','pendiente').eq('bodega_id',bodega);s.textContent='Pedidos por facturar: '+(count||0)+' (Ctrl+P)';s.style.background=count?'#ffd54a':''}catch{}
   if(!canal&&sb.channel){canal=sb.channel('avx-pedidos').on('postgres_changes',{event:'*',schema:'public',table:'pedidos'},()=>pintaPedidos()).subscribe()}}
-const cajaBase=V.caja;V.caja=async()=>{await cajaBase();const e=main.querySelector('.empresa');if(e){if(modoPedido)e.insertAdjacentHTML('beforeend',' <span class="tag w" style="font-size:14px;vertical-align:middle">MODO PEDIDO · F12 envía el pedido a caja · F6 vuelve a facturar</span>');if(pedidoActual)e.insertAdjacentHTML('beforeend',` <span class="tag ok" style="font-size:14px;vertical-align:middle">Pedido #${pedidoActual.consecutivo}</span>`)}
+const cajaBase=V.caja;V.caja=async()=>{recuperaCart();await cajaBase();const e=main.querySelector('.empresa');if(e){if(modoPedido)e.insertAdjacentHTML('beforeend',' <span class="tag w" style="font-size:14px;vertical-align:middle">MODO PEDIDO · F12 envía el pedido a caja · F6 vuelve a facturar</span>');if(pedidoActual)e.insertAdjacentHTML('beforeend',` <span class="tag ok" style="font-size:14px;vertical-align:middle">Pedido #${pedidoActual.consecutivo}</span>`)}
   const k=main.querySelector('.keys');if(k)k.insertAdjacentHTML('afterbegin','<b>F6:</b>Modo pedido<br><b>CTRL-P:</b>Cargar pedido<br>');const st=$('#stM');if(st)st.textContent=modoPedido?'MODO PEDIDO':'FACTURACIÓN';pintaPedidos()};
 const modoPed=()=>{modoPedido=!modoPedido;pedidoActual=null;ir('caja');toast(modoPedido?'Modo pedido: F12 envía el pedido a la caja':'Modo facturación')};
 document.addEventListener('keydown',e=>{if(MODO!=='pos'||!yo)return;const k=e.key.toLowerCase();if(e.key==='F6'){e.preventDefault();modoPed()}if(e.ctrlKey&&k==='p'){e.preventDefault();if(vista!=='caja')ir('caja');cargarPedido()}});
