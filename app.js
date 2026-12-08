@@ -91,7 +91,7 @@ async function iniciar(){
     const [b,c,f]=await Promise.all([sb.from('bodegas').select('*').order('id'),sb.from('categorias').select('*').order('nombre'),sb.from('config').select('*')]);
     bodegas=b.data;cats=c.data;cfg=Object.fromEntries(f.data.map(x=>[x.clave,x.valor]));store.set('avx_ses',{yo,bodegas,cats,cfg,empresa});
   }catch(e){if(!off)return mostrarLogin();({yo,bodegas,cats,cfg}=off);empresa=off.empresa||null;toast('Trabajando sin internet')}
-  bodega=+(store.get('avx_bod')||yo.bodega_id||bodegas[0]?.id);
+  bodega=+(store.get('avx_bod')||yo.bodega_id||bodegas[0]?.id);if(bodegas.length&&!bodegas.some(b=>b.id===bodega))bodega=bodegas[0].id;
   $('#selBod').innerHTML=bodegas.filter(b=>b.activa).map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('');
   document.querySelectorAll('#who').forEach(w=>w.innerHTML=`<b>${esc(yo.nombre.toUpperCase())}</b><small>${esc({admin:'Administrador',compras:'Compras',cajero:'Cajero'}[yo.rol]||yo.rol)}</small>`);
   document.querySelectorAll('.adm').forEach(b=>b.hidden=yo.rol!=='admin');document.querySelectorAll('.own').forEach(b=>b.hidden=!yo.dueno);const en=$('#empN');if(en)en.textContent=(empresa?.nombre||cfg.empresa||'')+(yo.dueno?' · soporte':'');document.querySelectorAll('.cmp').forEach(b=>b.hidden=!['admin','compras'].includes(yo.rol));
@@ -1122,7 +1122,7 @@ function formEmpresa(e){const nuevo=!e;e=e||{plan:'supermercado',activa:true};
     cerrar();toast(nuevo?'Supermercado creado. Código para registrarse: '+cod:'Guardado');V.empresas()};
   $('#eE')&&($('#eE').onclick=()=>entrarEmpresa(e))}
 async function entrarEmpresa(e){if(cola().length)return toast('Hay ventas sin subir en este equipo. Espere a tener internet.');
-  const {error}=await sb.from('perfiles').update({empresa_id:e.id}).eq('id',yo.id);if(error)return err(error);toast('Entrando a '+e.nombre+'…');setTimeout(()=>{location.hash='bandeja';location.reload()},600)}
+  const {error}=await sb.from('perfiles').update({empresa_id:e.id,bodega_id:null}).eq('id',yo.id);if(error)return err(error);toast('Entrando a '+e.nombre+'…');setTimeout(()=>{location.hash='bandeja';location.reload()},600)}
 function usuariosEmpresa(e,us){const R={admin:'Administrador',compras:'Compras',cajero:'Cajero',pendiente:'Pendiente de aprobar'};const l=us.filter(u=>u.empresa_id===e.id||(!u.empresa_id&&!u.dueno));
   modal(`<h2>Usuarios de ${esc(e.nombre)}</h2><p class="muted">Código para registrarse: <b>${esc(e.codigo)}</b></p><table><thead><tr><th>Nombre</th><th>Rol</th><th></th></tr></thead>${l.map(u=>`<tr><td>${esc(u.nombre)}${u.empresa_id?'':' <span class="tag w">sin supermercado</span>'}${u.dueno?' <span class="tag ok">dueño</span>':''}</td><td><select data-u="${u.id}">${Object.entries(R).map(([k,n])=>`<option value="${k}" ${k===u.rol?'selected':''}>${n}</option>`).join('')}</select></td><td>${u.dueno?'':`<button class="btn s" data-g="${u.id}">Guardar</button>`}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nadie se ha registrado con ese código todavía.</td></tr>'}</table>`);
   $('#mBody').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const id=b.dataset.g,rol=$('#mBody').querySelector(`[data-u="${id}"]`).value;const {error}=await sb.from('perfiles').update({rol,empresa_id:e.id}).eq('id',id);if(error)return err(error);toast('Usuario actualizado');b.textContent='✓'})}
