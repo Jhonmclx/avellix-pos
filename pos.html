@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVELLIX POS · Caja</title>
-<meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado.">
+<meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
@@ -85,13 +85,14 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
   <div id="wt"><svg aria-hidden="true"><use href="#star"/></svg><span>AVELLIX POS Versión 1.0 - [FACTURACIÓN]</span><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
   <nav id="nav">
     <div class="m"><button>Facturación</button><div class="dd"><button data-v="caja">Facturar<span class="k">F1</span></button><button data-v="devoluciones">Devoluciones<span class="k">Ctrl+D</span></button><button data-v="precios">Consulta precio<span class="k">Ctrl+C</span></button></div></div>
+    <div class="m"><button>Pedidos</button><div class="dd"><button id="mPed">Tomar pedido (preventa)<span class="k">F6</span></button><button id="mCar">Cargar pedido a la factura<span class="k">Ctrl+P</span></button></div></div>
     <div class="m"><button>Caja</button><div class="dd"><button data-v="turno">Apertura y cierre Z</button><button data-v="tesoreria">Gastos e ingresos</button></div></div>
     <div class="m"><button>Cartera</button><div class="dd"><button data-v="cartera">Abonos de clientes<span class="k">Ctrl+K</span></button></div></div>
     <div class="m"><button>Informes</button><div class="dd"><button data-v="informes">Informes de ventas</button></div></div>
     <div class="m cmp"><button>Ventana</button><div class="dd"><a href="admin.html">Ir a Administración (web)</a></div></div>
   </nav>
   <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#star"/></svg><div>P.O.S.</div><small>AVELLIX</small></div><main id="main"></main></div>
-  <div id="status"><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stF"></span></div>
+  <div id="status"><span id="stM"></span><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stP"></span><span id="stF"></span></div>
 </div>
 <div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
 <div id="toast"></div>

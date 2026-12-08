@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVELLIX · Administración</title>
-<meta name="claude:search" content="Panel web de administración de AVELLIX POS: menú lateral con bandeja principal, inventario, precios, compras, traslados, cartera, informes y configuración; barra superior con la sede y el usuario. Aquí se actualizan productos, costos y precios que luego usa la caja.">
+<meta name="claude:search" content="Panel web de administración de AVELLIX POS: menú lateral con bandeja principal, inventario, precios, compras, traslados, cartera, informes y configuración; barra superior con la sede y el usuario. Aquí se actualizan productos, costos y precios que luego usa la caja; pedidos, etiquetas de góndola, cuentas por pagar y alertas.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
@@ -54,19 +54,23 @@ main{padding:20px 24px}
   <nav id="nav">
     <div class="lg"><svg aria-hidden="true"><use href="#star"/></svg><div><b>AVELLIX</b><small>ADMINISTRACIÓN</small></div></div>
     <button data-v="bandeja" data-t="Bandeja principal">Bandeja principal</button>
+    <button data-v="pedidos" data-t="Pedidos">Pedidos</button>
     <div class="g">INVENTARIO</div>
     <button data-v="productos" data-t="Administrar inventario" class="cmp">Administrar inventario</button>
     <button data-v="existencias" data-t="Existencias y kardex">Existencias y kardex</button>
     <button data-v="promociones" data-t="Promociones" class="cmp">Promociones</button>
+    <button data-v="etiquetas" data-t="Etiquetas de precio" class="cmp">Etiquetas de precio</button>
     <div class="g">COMPRAS</div>
     <button data-v="compras" data-t="Liquidar facturas de compra" class="cmp">Liquidar facturas de compra</button>
-    <button data-v="terceros" data-t="Proveedores y clientes">Proveedores y clientes</button>
+    <button data-v="cxp" data-t="Cuentas por pagar" class="cmp">Cuentas por pagar</button>
+    <button data-v="terceros" data-t="Terceros: clientes y proveedores">Terceros</button>
     <div class="g">OPERACIÓN</div>
     <button data-v="traslados" data-t="Traslados realizados">Traslados realizados</button>
     <button data-v="cartera" data-t="Cartera">Cartera</button>
     <button data-v="informes" data-t="Informes">Informes</button>
     <div class="g adm">CONFIGURACIÓN</div>
     <button data-v="usuarios" data-t="Usuarios" class="adm">Usuarios</button>
+    <button data-v="parametros" data-t="Vendedores, medios de pago, cajas e impuestos" class="adm">Vendedores, cajas y pagos</button>
     <button data-v="config" data-t="Configuración" class="adm">Empresa, sedes y báscula</button>
     <a href="pos.html">Abrir la caja (POS) →</a>
   </nav>
