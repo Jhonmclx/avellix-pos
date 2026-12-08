@@ -274,51 +274,102 @@ V.compras=async()=>{
 };
 async function compra(id,tipo){
   let c,items=[];
-  if(id){const {data}=await sb.from('compras').select('*,terceros(nit,nombre),compra_items(*,productos('+SELP+'))').eq('id',id).single();c=data;items=data.compra_items.map(i=>({p:i.productos,cant:+i.cantidad,costo:+i.costo,iva:+i.iva,ant:i.costo_anterior,pn:+i.precio_nuevo||null,p1:+i.precio1||0}))}
-  else c={estado:'borrador',tipo_costo:'despues',bodega_id:bodega,tipo};
-  const ro=c.estado!=='borrador';
-  main.innerHTML=`<h1>${c.tipo==='soporte'?'Documento soporte':'Compra'} ${id||'nueva'} ${ro?'<span class="tag ok">'+c.estado+'</span>':''}</h1>
-  <div class="card"><div class="row"><label style="flex:2">Proveedor (NIT o nombre)<input id="cT" value="${esc(c.terceros?c.terceros.nit+' - '+c.terceros.nombre:'')}" ${ro?'disabled':''} list="dlT"><datalist id="dlT"></datalist></label><label>No. factura<input id="cF" value="${esc(c.numero_factura||'')}" ${ro?'disabled':''}></label><label>Fecha factura<input id="cFF" type="date" value="${c.fecha_factura||hoy()}" ${ro?'disabled':''}></label><label>Vence (pago)<input id="cVe" type="date" value="${c.vence||''}" ${ro?'disabled':''}></label>
-  <label>Bodega<select id="cB" ${ro?'disabled':''}>${bodegas.map(b=>`<option value="${b.id}" ${b.id===c.bodega_id?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label>
-  <label>Costo digitado<select id="cTC" ${ro?'disabled':''}><option value="despues" ${c.tipo_costo==='despues'?'selected':''}>Después de impuesto</option><option value="antes" ${c.tipo_costo==='antes'?'selected':''}>Antes de impuesto</option></select></label></div></div>
-  ${ro?'':`<div class="card gap"><div class="row"><label style="flex:2">Código<input id="cC" autocomplete="off"></label><label>Cantidad<input id="cQ" type="number" step="any" value="1"></label><label>Costo unitario de la factura<input id="cK" type="number" step="any" placeholder="vacío = costo actual"></label><button class="btn" id="cBN">Buscar nombre (F3)</button></div><p class="muted" style="margin:8px 0 0;font-size:13px">Enter en código pasa a cantidad, Enter en cantidad pasa a costo, Enter en costo agrega. Si el código no existe, se abre el formulario para crearlo. El borrador se guarda solo.</p></div>`}
-  <div class="card scroll gap"><table><thead><tr><th>#</th><th>Artículo</th><th class="r">Cant</th><th>IVA</th><th class="r">Costo + IVA anterior</th><th class="r">Costo + IVA nuevo</th><th class="r">Dif.</th><th class="r">Precio 1 actual</th><th class="r">Precio 1 nuevo</th><th class="r">Margen</th><th class="r">Subtotal</th><th></th></tr></thead><tbody id="cI"></tbody></table></div>
-  <div class="row gap" id="cRet" style="align-items:center"></div><div class="row" style="margin-top:14px;justify-content:space-between"><div style="font-size:24px;font-weight:800">Total <span id="cTot" style="color:var(--acc)"></span></div><div class="row">${ro?'<button class="btn" id="cV">Volver</button>':'<button class="btn" id="cS">Guardar borrador</button><button class="btn p" id="cGn">Liquidar y generar</button>'}</div></div>`;
-  let auto=null;const tot=()=>Math.ceil(items.reduce((s,i)=>s+i.cant*i.costo*(1+i.iva/100),0));
-  function retPinta(){const box=$('#cRet');if(!box)return;const base=items.reduce((s,i)=>s+i.cant*i.costo,0),iva=tot()-base;
-    if(!box.dataset.init){box.dataset.init=1;box.innerHTML=retenciones.filter(r=>r.activa).map(r=>`<label class="chk"><input type="checkbox" data-r="${r.id}" ${ro?'disabled':''} ${+c['rete'+r.tipo]>0?'checked':''}> ${esc(r.descripcion)}</label>`).join('')+'<span id="cNeto" style="margin-left:auto;font-weight:700"></span>';box.querySelectorAll('input').forEach(x=>x.onchange=()=>pinta())}
-    const v={fuente:0,ica:0,iva:0};box.querySelectorAll('input:checked').forEach(x=>{const r=retenciones.find(y=>y.id==x.dataset.r);if(!r)return;const bb=r.tipo==='iva'?iva:base;if(bb>=+r.base_minima)v[r.tipo]+=Math.round(bb*r.porcentaje/100)});
-    c._ret=v;const tr=v.fuente+v.ica+v.iva;$('#cNeto').textContent=tr?`Retenciones ${money(tr)} · Neto a pagar ${money(tot()-tr)}`:''}
-  const ivasC=[...new Set([0,5,19,...tarifas.filter(t=>t.tipo==='iva').map(t=>+t.porcentaje)])];
-  const pAuto=i=>i.p.utilidad?.[0]>0?precioCalc(i.costo,i.iva,+i.p.utilidad[0],i.p.ibua,i.p.inc,i.p.aproxima!==false):+i.p.precios?.[0]||0;
-  const pinta=()=>{$('#cI').innerHTML=items.map((i,k)=>{const prev=ro?(+i.ant||0)*(1+i.iva/100):(+i.p.costo||0)*(1+(+i.p.iva||0)/100),nuevo=i.costo*(1+i.iva/100),d=prev?((nuevo-prev)/prev*100):0,p1=ro?(i.pn||i.p1):(i.pn??pAuto(i)),neto=p1-(+i.p.ibua||0)-(+i.p.inc||0),mg=neto>0?(neto-nuevo)/neto*100:null;
-    return `<tr><td>${k+1}</td><td>${esc(i.p.nombre)}</td><td class="num">${ro?i.cant:`<input type="number" step="any" value="${i.cant}" data-q="${k}" style="width:80px;min-height:32px">`}</td><td>${ro?(i.iva?i.iva+'%':'Excl.'):`<select data-iv="${k}" style="width:auto;min-height:32px">${ivasC.map(v=>`<option value="${v}" ${v==i.iva?'selected':''}>${v?v+'%':'Excl.'}</option>`).join('')}</select>`}</td><td class="num">${money(prev)}</td><td class="num">${ro?money(nuevo):`<input type="number" step="any" value="${Math.round(nuevo*100)/100}" data-c="${k}" style="width:110px;min-height:32px">`}</td><td class="num">${!prev?'nuevo':Math.abs(d)>10?`<span class="tag">${d>0?'+':''}${d.toFixed(0)}%</span>`:d.toFixed(1)+'%'}</td><td class="num muted">${money(i.p.precios?.[0])}</td><td class="num">${ro?money(p1):`<input type="number" step="any" value="${Math.round(p1)}" data-pn="${k}" style="width:110px;min-height:32px;${i.pn!=null?'font-weight:700':''}" title="${i.pn!=null?'Precio puesto a mano':'Precio calculado'}">`}</td><td class="num">${mg==null?'—':mg<0?`<span class="tag">${pct(mg)}</span>`:mg<8?`<span class="tag w">${pct(mg)}</span>`:pct(mg)}</td><td class="num">${money(i.cant*nuevo)}</td><td>${ro?'':`<button class="btn s" data-x="${k}" aria-label="Quitar">✕</button>`}</td></tr>`}).join('')||'<tr><td colspan="12" class="muted">Agregue los artículos de la factura.</td></tr>';
-    $('#cTot').textContent=money(tot());retPinta();
-    $('#cI').querySelectorAll('[data-q]').forEach(n=>n.onchange=()=>{items[n.dataset.q].cant=+n.value;pinta()});
-    $('#cI').querySelectorAll('[data-c]').forEach(n=>n.onchange=()=>{const i=items[n.dataset.c];i.costo=+n.value/(1+i.iva/100);pinta()});
-    $('#cI').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{items.splice(b.dataset.x,1);pinta()});
-    $('#cI').querySelectorAll('[data-iv]').forEach(n=>n.onchange=()=>{const i=items[n.dataset.iv],ci=i.costo*(1+i.iva/100);i.iva=+n.value;i.costo=ci/(1+i.iva/100);pinta()});
-    $('#cI').querySelectorAll('[data-pn]').forEach(n=>n.onchange=()=>{const i=items[n.dataset.pn];i.pn=+n.value>0?+n.value:null;pinta()});
-    if(!ro){clearTimeout(auto);auto=setTimeout(()=>{if(items.length&&terceroId)guardar(true)},2500)}};
-  if(ro){pinta();$('#cV').onclick=()=>ir('compras');return}
-  let terceroId=c.tercero_id||null;pinta();
-  $('#cT').oninput=async e=>{const q=e.target.value.split(' - ')[0].trim().replace(/[,()%]/g,'');if(q.length<2)return;const {data}=await sb.from('terceros').select('id,nit,nombre').or(`nit.ilike.%${q}%,nombre.ilike.%${q}%`).limit(10);
-    $('#dlT').innerHTML=(data||[]).map(t=>`<option value="${esc(t.nit+' - '+t.nombre)}">`).join('');const m=(data||[]).find(t=>t.nit+' - '+t.nombre===e.target.value);terceroId=m?m.id:null};
-  let pend=null;const C=$('#cC'),Q=$('#cQ'),K=$('#cK');C.focus();
-  const add=()=>{if(!pend)return;const iva=+pend.iva;const k=K.value===''?+pend.costo:(+K.value)/($('#cTC').value==='despues'?1+iva/100:1);items.push({p:pend,cant:+Q.value||1,costo:k,iva});pend=null;C.value='';Q.value=1;K.value='';pinta();C.focus()};
-  const usar=p=>{pend=p;C.value=p.nombre;Q.select();Q.focus()};
-  C.onkeydown=async e=>{if(e.key==='F3'){e.preventDefault();return buscador(usar)}if(e.key!=='Enter')return;const v=C.value.trim();if(!v)return;const p=await porCodigo(v);if(!p){editarProducto(null,async nid=>{const {data}=await sb.from('productos').select(SELP).eq('id',nid).single();usar(data)},v);return}usar(p)};
-  Q.onkeydown=e=>{if(e.key==='Enter')K.focus()};K.onkeydown=e=>{if(e.key==='Enter')add()};$('#cBN').onclick=()=>buscador(usar);
-  const guardar=async(silencio)=>{if(!terceroId){const n=$('#cT').value.split(' - ')[0].trim();const {data}=await sb.from('terceros').select('id').eq('nit',n).maybeSingle();terceroId=data?.id}
-    if(!terceroId){if(!silencio)toast('Elija un proveedor de la lista (o créelo en Proveedores)');return null}
-    const row={tercero_id:terceroId,numero_factura:$('#cF').value.replace(/\D/g,'')||null,bodega_id:+$('#cB').value,tipo_costo:$('#cTC').value,tipo:c.tipo||'compra',total:tot(),fecha_factura:$('#cFF').value||null,vence:$('#cVe').value||null,retefuente:c._ret?.fuente||0,reteica:c._ret?.ica||0,reteiva:c._ret?.iva||0};
+  if(id){const {data,error}=await sb.from('compras').select('*,terceros(nit,nombre),compra_items(*,productos('+SELP+'))').eq('id',id).single();if(error)return err(error);c=data;
+    items=data.compra_items.sort((a,b)=>a.id-b.id).map(i=>({p:i.productos,cant:+i.cantidad,costo:+i.costo,iva:+i.iva,ant:+i.costo_anterior||0,pn:+i.precio_nuevo||null,p1:+i.precio1||0}))}
+  else c={estado:'borrador',tipo_costo:'antes',bodega_id:bodega,tipo};
+  const ro=c.estado!=='borrador',sop=c.tipo==='soporte';
+  const ivasC=[...new Set([0,5,19,...tarifas.filter(t=>t.tipo==='iva').map(t=>+t.porcentaje)])].sort((a,b)=>a-b);
+  main.innerHTML=`<div class="cbar"><div class="cno"><b>No. ${id||0}</b><span>${ro?(sop?'DOCUMENTO SOPORTE':'COMPRA'):(sop?'BORRADOR DOC. SOPORTE':'BORRADOR COMPRA')}</span></div>
+    <label style="flex:1 1 170px">Tipo de costo *<select id="cTC" ${ro?'disabled':''}><option value="antes" ${c.tipo_costo!=='despues'?'selected':''}>Antes de impuesto</option><option value="despues" ${c.tipo_costo==='despues'?'selected':''}>Después de impuesto</option></select></label>
+    <label style="flex:3 1 280px">Tercero *<span class="tw"><input id="cT" value="${esc(c.terceros?c.terceros.nit+'-'+c.terceros.nombre:'')}" ${ro?'disabled':''} list="dlT" placeholder="NIT o nombre del proveedor" autocomplete="off"><datalist id="dlT"></datalist>${ro?'':`<button class="gb" id="cNP" type="button" title="Crear proveedor">${ico('person_add')}</button>`}</span></label>
+    <label style="flex:2 1 180px">Observación<input id="cOb" value="${esc(c.notas||'')}" ${ro?'disabled':''}></label>
+    <label style="flex:1 1 150px">No. Compra<input id="cF" value="${esc(c.numero_factura||'')}" ${ro?'disabled':''} placeholder="No. factura"></label>
+    <label style="flex:1 1 150px">Bodega<select id="cB" ${ro?'disabled':''}>${bodegas.filter(b=>b.activa||b.id===c.bodega_id).map(b=>`<option value="${b.id}" ${b.id===c.bodega_id?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></label>
+    <label style="flex:1 1 140px">Fecha factura<input id="cFF" type="date" value="${c.fecha_factura||hoy()}" ${ro?'disabled':''}></label>
+    <label style="flex:1 1 140px">Vence<input id="cVe" type="date" value="${c.vence||''}" ${ro?'disabled':''}></label>
+    <div class="cfila">${ro?'<span style="flex:3"></span>':`<label style="flex:2 1 220px">Buscar por código<input id="cC" autocomplete="off" placeholder="Ingrese el código"></label><label class="chk" style="flex:0 0 auto"><input type="checkbox" id="cEx" ${store.get('avx_exige',true)?'checked':''}> Exige cantidad</label>
+      <button class="btn p" id="cBN" type="button">Buscar por nombre ${ico('manage_search')}</button>`}
+      ${ro?`<button class="btn" id="cV" type="button">${ico('arrow_back')}Volver</button>`:`<button class="btn p" id="cGn" type="button">Generar documento ${ico('receipt_long')}</button><button class="btn p" id="cS" type="button">Guardar y salir ${ico('save')}</button>`}
+      <div class="ctot">Total <b id="cTot">0</b></div></div></div>
+  <div class="card gcard" style="margin-top:12px"><div class="gbar"><label class="gq">${ico('search')}<input id="cQf" placeholder="Buscar..." aria-label="Buscar en la compra"></label><span class="gpag" id="cCnt"></span></div>
+  <div class="gwrap" style="max-height:calc(100vh - 330px)"><table class="grid cgrid"><thead><tr><th>Item</th><th>Código</th><th>Artículo</th><th>Imp</th><th class="r">Stock</th><th class="r">Cantidad</th><th class="r">Costo AI</th><th class="r">Costo DI</th><th class="r">Total</th><th></th><th>CAP</th><th class="r">Precio 1</th><th class="r">Precio 2</th><th class="r">Precio 3</th><th class="r">Margen</th><th class="r">Costo ant.</th></tr></thead><tbody id="cI"></tbody></table></div></div>
+  <div class="cpie"><div id="cRet" class="row" style="align-items:center;gap:14px"></div><div id="cRes"></div></div>`;
+  const stock={},cod=p=>p.codigo_visual||p.codigos?.[0]?.codigo||'';
+  const verStockC=async ps=>{const ids=ps.map(p=>p.id).filter(i=>!(i in stock));if(!ids.length)return;ids.forEach(i=>stock[i]='…');const {data}=await sb.from('existencias').select('producto_id,cantidad').eq('bodega_id',+$('#cB').value).in('producto_id',ids);ids.forEach(i=>stock[i]=0);(data||[]).forEach(x=>stock[x.producto_id]=+x.cantidad);pinta()};
+  const auto3=i=>[0,1,2].map(k=>+i.p.utilidad?.[k]>0?precioCalc(i.costo,i.iva,+i.p.utilidad[k],i.p.ibua,i.p.inc,i.p.aproxima!==false):+i.p.precios?.[k]||0);
+  const cap=i=>+i.p.utilidad?.[0]>0;
+  const base=()=>items.reduce((s,i)=>s+i.cant*i.costo,0),ivaT=()=>items.reduce((s,i)=>s+i.cant*i.costo*i.iva/100,0),tot=()=>Math.round(base()+ivaT());
+  let filtro='';
+  function retPinta(){const box=$('#cRet');if(!box)return;const b=base(),iv=ivaT();
+    if(!box.dataset.init){box.dataset.init=1;box.innerHTML=retenciones.filter(r=>r.activa).map(r=>`<label class="chk"><input type="checkbox" data-r="${r.id}" ${ro?'disabled':''} ${+c['rete'+r.tipo]>0?'checked':''}> ${esc(r.descripcion)}</label>`).join('');box.querySelectorAll('input').forEach(x=>x.onchange=()=>pinta())}
+    const v={fuente:0,ica:0,iva:0};box.querySelectorAll('input:checked').forEach(x=>{const r=retenciones.find(y=>y.id==x.dataset.r);if(!r)return;const bb=r.tipo==='iva'?iv:b;if(bb>=+r.base_minima)v[r.tipo]+=Math.round(bb*r.porcentaje/100)});c._ret=v;
+    const porIva={};items.forEach(i=>porIva[i.iva]=(porIva[i.iva]||0)+i.cant*i.costo*i.iva/100);const tr=v.fuente+v.ica+v.iva;
+    $('#cRes').innerHTML=`<table class="cres"><tr><td>Subtotal</td><td>${money(b)}</td></tr>${Object.entries(porIva).filter(([k])=>+k).map(([k,x])=>`<tr><td>IVA ${k}%</td><td>${money(x)}</td></tr>`).join('')}<tr><td><b>Total factura</b></td><td><b>${money(tot())}</b></td></tr>${tr?`<tr><td>Retenciones</td><td>−${money(tr)}</td></tr><tr><td><b>Neto a pagar</b></td><td><b>${money(tot()-tr)}</b></td></tr>`:''}</table>`}
+  const inp=(k,campo,val,w=90)=>`<input class="ci" data-k="${k}" data-f="${campo}" type="number" step="any" value="${val}" style="width:${w}px">`;
+  let pintando=false;
+  function pinta(){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#cI'))ae.blur();if(pintando)return;pintando=true;try{pinta0()}finally{pintando=false}}
+  function pinta0(){const q=filtro;$('#cI').innerHTML=items.map((i,k)=>{if(q&&!(cod(i.p)+' '+i.p.nombre).toLowerCase().includes(q))return'';
+      const pr=auto3(i);if(i.pn!=null)pr[0]=i.pn;if(ro&&i.p1)pr[0]=i.pn||i.p1;const cdi=i.costo*(1+i.iva/100),neto=pr[0]-(+i.p.ibua||0)-(+i.p.inc||0),mg=neto>0?(neto-cdi)/neto*100:null,antDI=(ro?i.ant:+i.p.costo||0)*(1+(ro?i.iva:+i.p.iva||0)/100),dif=antDI?(cdi-antDI)/antDI*100:0;
+      return `<tr data-k="${k}"><td>${k+1}</td><td>${esc(cod(i.p))}</td><td class="cart">${esc(i.p.nombre)}</td>
+      <td>${ro?i.iva:`<select class="ci" data-k="${k}" data-f="iva">${ivasC.map(v=>`<option value="${v}" ${v==i.iva?'selected':''}>${v}</option>`).join('')}</select>`}</td>
+      <td class="num">${stock[i.p.id]??''}</td><td class="num">${ro?i.cant:inp(k,'cant',i.cant,70)}</td>
+      <td class="num">${ro?money2(i.costo):inp(k,'cai',Math.round(i.costo*100)/100,100)}</td><td class="num">${ro?money2(cdi):inp(k,'cdi',Math.round(cdi*100)/100,100)}</td>
+      <td class="num"><b>${money(i.cant*i.costo)}</b></td><td>${ro?'':`<button class="gb" data-x="${k}" title="Eliminar">${ico('delete')}</button>`}</td>
+      <td>${cap(i)?'SI':'NO'}</td><td class="num">${ro?money(pr[0]):inp(k,'pn',Math.round(pr[0]),90)}</td><td class="num">${money(pr[1])}</td><td class="num">${money(pr[2])}</td>
+      <td class="num">${mg==null?'—':mg<0?`<span class="tag">${pct(mg)}</span>`:mg<8?`<span class="tag w">${pct(mg)}</span>`:pct(mg)}</td>
+      <td class="num muted" title="Costo con IVA anterior">${antDI?money(antDI):'nuevo'}${antDI&&Math.abs(dif)>10?` <span class="tag ${dif>0?'':'ok'}">${dif>0?'+':''}${dif.toFixed(0)}%</span>`:''}</td></tr>`}).join('')||'<tr><td colspan="16" class="muted" style="padding:16px">Escanee o escriba el código del primer artículo de la factura.</td></tr>';
+    $('#cTot').textContent=money(tot());$('#cCnt').textContent=items.length+' artículo(s) · '+items.reduce((s,i)=>s+i.cant,0).toLocaleString('es-CO')+' unidades';retPinta();
+    if(!ro){clearTimeout(auto);auto=setTimeout(()=>{if(items.length&&terceroId)guardar(true)},2000)}}
+  const money2=n=>'$'+(Math.round(n*100)/100).toLocaleString('es-CO');
+  let auto=null,terceroId=c.tercero_id||null;
+  $('#cQf').oninput=e=>{filtro=e.target.value.toLowerCase();pinta()};
+  verStockC(items.map(i=>i.p));pinta();
+  if(ro){$('#cV').onclick=()=>ir('compras');return}
+  $('#cI').addEventListener('change',e=>{const x=e.target.closest('.ci');if(!x)return;const i=items[+x.dataset.k],v=+x.value;
+    if(x.dataset.f==='cant'){if(v>0)i.cant=v;else items.splice(+x.dataset.k,1)}
+    if(x.dataset.f==='cai')i.costo=v;if(x.dataset.f==='cdi')i.costo=v/(1+i.iva/100);
+    if(x.dataset.f==='iva'){const cdi=i.costo*(1+i.iva/100);i.iva=v;if($('#cTC').value==='despues')i.costo=cdi/(1+v/100)}
+    if(x.dataset.f==='pn')i.pn=v>0&&Math.round(v)!==Math.round(auto3(i)[0])?v:null;pinta()});
+  $('#cI').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.ci')){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));$('#cC').focus()}});
+  $('#cI').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){items.splice(+b.dataset.x,1);pinta()}});
+  $('#cT').oninput=async e=>{const t=e.target.value;const m=(e.target._d||[]).find(x=>x.nit+'-'+x.nombre===t);if(m){terceroId=m.id;return $('#cC').focus()}terceroId=null;const q=t.split('-')[0].trim().replace(/[,()%]/g,'');if(q.length<2)return;
+    const {data}=await sb.from('terceros').select('id,nit,nombre').or(`nit.ilike.%${q}%,nombre.ilike.%${q}%`).limit(15);e.target._d=data||[];$('#dlT').innerHTML=(data||[]).map(x=>`<option value="${esc(x.nit+'-'+x.nombre)}">`).join('')};
+  $('#cNP').onclick=()=>formTercero({tipo:'proveedor',tipo_doc:'NIT',tipo_persona:'juridica'},t=>{if(!t)return;terceroId=t.id;$('#cT').value=t.nit+'-'+t.nombre;toast('Proveedor creado');$('#cC').focus()});
+  $('#cB').onchange=()=>{Object.keys(stock).forEach(k=>delete stock[k]);verStockC(items.map(i=>i.p))};
+  $('#cEx').onchange=e=>store.set('avx_exige',e.target.checked);
+  const ivaDe=p=>+p.iva>0?+p.iva:(ultIva??0);let ultIva=null;
+  const agregar=(p,cant)=>{let i=items.find(x=>x.p.id===p.id);if(i)i.cant=Math.round((i.cant+cant)*1000)/1000;else{i={p,cant,costo:+p.costo||0,iva:ivaDe(p),pn:null};items.push(i)}
+    verStockC([p]);pinta();const tr=$('#cI').querySelector(`tr[data-k="${items.indexOf(i)}"]`);if(tr){tr.scrollIntoView({block:'nearest'});tr.classList.add('nuevo');const ci=tr.querySelector('[data-f="cai"]');if(ci&&!+p.costo){ci.focus();ci.select();return}}$('#cC').focus()};
+  const pedirCant=p=>{modal(`<h2>Nueva cantidad del producto</h2><p style="margin:0 0 6px"><b>${esc(p.nombre)}</b><br><span class="muted">${esc(cod(p))} · último costo ${money2(+p.costo||0)} antes de IVA</span></p><label>Ingrese la cantidad *<input id="nq" type="number" step="any" value="1" style="font-size:22px"></label><div class="mfoot"><button class="btn p" id="nqG">${ico('save')}Guardar</button></div>`);
+    const q=$('#nq');setTimeout(()=>{q.focus();q.select()},60);const ok=()=>{const v=+q.value;if(!(v>0))return toast('Escriba la cantidad');cerrar();agregar(p,v)};$('#nqG').onclick=ok;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}};
+  const usar=p=>{if(!p)return;$('#cC').value='';$('#cEx').checked?pedirCant(p):agregar(p,1)};
+  const crear=codigo=>editarProducto(null,async nid=>{const {data}=await sb.from('productos').select(SELP).eq('id',nid).single();cat.prods.set(nid,data);(data.codigos||[]).forEach(x=>cat.porCod.set(x.codigo,data));usar(data)},codigo);
+  $('#cC').focus();$('#cC').onkeydown=async e=>{if(e.key==='F3'){e.preventDefault();return buscarNombre()}if(e.key!=='Enter')return;e.preventDefault();const v=e.target.value.trim();if(!v)return;
+    if(!terceroId)toast('Recuerde escoger el tercero (proveedor)');const p=await porCodigo(v);if(p)return usar(p);
+    modal(`<h2>El código ${esc(v)} no existe</h2><p>¿Qué hago con este artículo de la factura?</p><div class="row"><button class="btn p" id="nfB">${ico('manage_search')}Buscar por nombre</button><button class="btn" id="nfC">${ico('add')}Crear artículo con este código</button></div>`);
+    $('#nfB').onclick=()=>{cerrar();buscarNombre()};$('#nfC').onclick=()=>{cerrar();$('#cC').value='';crear(v)};setTimeout(()=>$('#nfB')?.focus(),250)};
+  function buscarNombre(){modal(`<h2>Buscar artículo</h2><div class="row"><label style="flex:1">Buscar artículo por nombre o código<input id="bnq" placeholder="Digite el nombre o código" autocomplete="off"></label><button class="btn" id="bnC" type="button">${ico('add')}Crear artículo</button></div>
+    <div class="scroll gap" style="max-height:52vh"><table class="grid"><thead><tr><th>Código</th><th class="r">Stock</th><th>Artículo</th><th class="r">Último costo</th><th class="r">Cant a pedir</th></tr></thead><tbody id="bnl"><tr><td colspan="5" class="muted">Escriba y presione Enter.</td></tr></tbody></table></div>
+    <div class="mfoot"><span class="muted" style="margin-right:auto;font-size:12.5px">Escriba la cantidad en cada artículo que llegó y toque Seleccionar.</span><button class="btn p" id="bnS">Seleccionar</button></div>`);
+    let res=[];const st={};const q=$('#bnq');q.focus();
+    const go=async()=>{const t=q.value.trim();if(!t)return;$('#bnl').innerHTML='<tr><td colspan="5" class="muted">Buscando…</td></tr>';const pc=await porCodigo(t);res=pc?[pc]:await porNombre(t);
+      const {data}=res.length?await sb.from('existencias').select('producto_id,cantidad').eq('bodega_id',+$('#cB').value).in('producto_id',res.map(p=>p.id)):{data:[]};(data||[]).forEach(x=>st[x.producto_id]=+x.cantidad);
+      $('#bnl').innerHTML=res.map((p,k)=>`<tr><td>${esc(cod(p))}</td><td class="num">${st[p.id]??0}</td><td>${esc(p.nombre)}</td><td class="num">${money2(+p.costo||0)}</td><td class="num"><input class="bnc" data-k="${k}" type="number" min="0" step="any" value="0" style="width:80px;text-align:right"></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No se encontró. Puede crearlo con "Crear artículo".</td></tr>';
+      $('#bnl').querySelectorAll('.bnc').forEach(x=>{x.onfocus=()=>x.select();x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bnS').click()}}});$('#bnl').querySelector('.bnc')?.focus()};
+    q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};$('#bnC').onclick=()=>{cerrar();crear('')};
+    $('#bnS').onclick=()=>{const sel=[...$('#bnl').querySelectorAll('.bnc')].map(x=>({p:res[+x.dataset.k],c:+x.value})).filter(x=>x.c>0);if(!sel.length)return toast('Escriba la cantidad en "Cant a pedir"');cerrar();sel.forEach(x=>agregar(x.p,x.c));toast(sel.length+' artículo(s) agregados')}}
+  $('#cBN').onclick=buscarNombre;
+  const guardar=async(silencio)=>{if(!terceroId){const n=$('#cT').value.split('-')[0].trim();if(n){const {data}=await sb.from('terceros').select('id').eq('nit',n).maybeSingle();terceroId=data?.id}}
+    if(!terceroId){if(!silencio)toast('Escoja el tercero (proveedor) de la lista, o créelo con el botón al lado');return null}
+    const row={tercero_id:terceroId,numero_factura:$('#cF').value.replace(/[^0-9A-Za-z-]/g,'').toUpperCase()||null,bodega_id:+$('#cB').value,tipo_costo:$('#cTC').value,tipo:c.tipo||'compra',total:tot(),notas:$('#cOb').value.trim()||null,fecha_factura:$('#cFF').value||null,vence:$('#cVe').value||null,retefuente:c._ret?.fuente||0,reteica:c._ret?.ica||0,reteiva:c._ret?.iva||0};
     const r=id?await sb.from('compras').update(row).eq('id',id):await sb.from('compras').insert(row).select('id').single();
-    if(r.error){err(/compras_unica/.test(r.error.message)?'Esa factura de ese proveedor ya está cargada':r.error);return null}id=id||r.data.id;
+    if(r.error){err(/compras_unica|duplicate/.test(r.error.message)?'Esa factura de ese proveedor ya está cargada':r.error);return null}
+    if(!id){id=r.data.id;main.querySelector('.cno b').textContent='No. '+id}
     await sb.from('compra_items').delete().eq('compra_id',id);if(items.length){const r2=await sb.from('compra_items').insert(items.map(i=>({compra_id:id,producto_id:i.p.id,cantidad:i.cant,costo:i.costo,iva:i.iva,precio_nuevo:i.pn||null})));if(r2.error){err(r2.error);return null}}
     return id};
-  $('#cS').onclick=async()=>{if(await guardar()){toast('Borrador guardado');ir('compras')}};
-  $('#cGn').onclick=async()=>{if(!items.length)return toast('No hay artículos');const altas=items.filter(i=>i.p.costo&&Math.abs(i.costo-i.p.costo)/i.p.costo>.1);
-    modal(`<h2>Generar por ${money(tot())}</h2><p>Bodega: <b>${esc(bnom(+$('#cB').value))}</b>. Suma las existencias y actualiza costos y precios. No se puede deshacer.</p>${altas.length?`<p><span class="tag">${altas.length} artículo(s) cambian más del 10%</span><br>${altas.map(i=>esc(i.p.nombre)).join(', ')}</p>`:''}<div class="row"><button class="btn p" id="ok">Sí, generar</button><button class="btn" id="no">No</button></div>`);
+  $('#cS').onclick=async()=>{clearTimeout(auto);if(!items.length){ir('compras');return}if(await guardar()){toast('Compra guardada como borrador');ir('compras')}};
+  $('#cGn').onclick=async()=>{if(!items.length)return toast('No hay artículos');if(!terceroId&&!(await guardar()))return;const sin=items.filter(i=>!(i.costo>0)),bajo=items.filter(i=>{const p=i.pn??auto3(i)[0];return p>0&&p-(+i.p.ibua||0)-(+i.p.inc||0)<i.costo*(1+i.iva/100)});
+    modal(`<h2>Generar documento por ${money(tot())}</h2><p>Bodega <b>${esc(bnom(+$('#cB').value))}</b> · ${items.length} artículo(s). Suma las existencias y actualiza costos${items.some(i=>i.pn!=null)?' y los precios que cambió':''}. No se puede deshacer.</p>${sin.length?`<p><span class="tag">${sin.length} artículo(s) sin costo</span> ${sin.map(i=>esc(i.p.nombre)).join(', ')}</p>`:''}${bajo.length?`<p><span class="tag w">${bajo.length} artículo(s) quedan con precio por debajo del costo</span> ${bajo.map(i=>esc(i.p.nombre)).join(', ')}</p>`:''}<div class="mfoot"><button class="btn" id="no">Cancelar</button><button class="btn p" id="ok">Sí, generar</button></div>`);
     $('#no').onclick=cerrar;$('#ok').onclick=async()=>{$('#ok').disabled=true;clearTimeout(auto);const cid=await guardar();if(!cid)return cerrar();const {data,error}=await sb.rpc('generar_compra',{p_compra:cid});cerrar();if(error)return err(error);toast('Compra '+cid+' generada por '+money(data.total));cargarCatalogo();ir('compras')}};
 }
 
