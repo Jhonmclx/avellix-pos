@@ -6,8 +6,8 @@
 <title>AVELLIX POS · Caja</title>
 <meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=12">
-<link rel="stylesheet" href="login.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="login.css?v=13">
 <style>
 /* VOICE: POS de escritorio, como Starlap POS, más nítido
    IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
@@ -81,6 +81,18 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 .pgB{display:flex;gap:8px;margin-left:auto}.pgB .btn{min-width:120px;min-height:58px;font-size:16px;font-weight:700;background:#1e88e5;color:#fff;border-color:#1565c0}.pgB .btn:hover{background:#1565c0}
 #cr{margin:0;min-height:18px}
 @media(max-width:800px){.pgP{grid-template-columns:1fr}.pgB{width:100%}.pgB .btn{flex:1;min-width:0}}
+
+/* modo restaurante (solo empresas tipo restaurante) */
+.fact .izq:has(.platos){grid-template-rows:auto auto minmax(0,1fr) auto}.fact .platos{border:1px solid #c3c9d1;background:#fff;margin:6px 0}.ptabs{display:flex;gap:4px;flex-wrap:wrap;padding:6px;background:#eef0f3;border-bottom:1px solid #c3c9d1}
+.ptabs button{border:1px solid #9aa3ae;background:#fff;padding:7px 14px;font:700 13px Roboto;cursor:pointer;border-radius:3px}.ptabs button.on{background:#1e88e5;color:#fff;border-color:#1565c0}
+.pbots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;padding:6px;max-height:190px;overflow:auto}
+.pbots button{display:flex;flex-direction:column;justify-content:space-between;min-height:64px;padding:6px 8px;border:1px solid #c3c9d1;background:#f8f9fb;text-align:left;cursor:pointer;border-radius:4px}
+.pbots button:hover{background:#e3f0fc;border-color:#1e88e5}.pbots b{font-size:13px;line-height:1.2}.pbots span{font:700 14px 'Roboto Mono',monospace;color:#0b6b33}
+.mesaB{font-size:14px!important;vertical-align:middle;margin-left:8px}.mesaB.on{background:#ffd54a;border-color:#c79a00;color:#000}
+.mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:6px 0 12px}
+.mesas button{min-height:92px;border:2px solid #7cb342;background:#f1f8e9;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mesas button b{font:700 28px Roboto}.mesas button span{font-size:12px;color:#33691e;text-align:center}
+.mesas button.oc{border-color:#f9a825;background:#fff8e1}.mesas button.oc span{color:#7a5a00;font-weight:700}.mesas button.act{outline:3px solid #1e88e5}
 </style>
 </head>
 <body data-modo="pos">
@@ -122,6 +134,6 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

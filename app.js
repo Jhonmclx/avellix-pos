@@ -89,8 +89,8 @@ async function iniciar(){
     if(store.get('avx_emp')!==p.empresa_id){['avx_cat','avx_cat_ts','avx_carrito','avx_bod','avx_caja','avx_extra','avx_ses','avx_turno','avx_ultf','avx_vend'].forEach(k=>localStorage.removeItem(k));if(cola().length)console.warn('ventas pendientes de otra empresa');store.set('avx_emp',p.empresa_id)}
     yo={...p,email:session.user.email};
     const [b,c,f]=await Promise.all([sb.from('bodegas').select('*').order('id'),sb.from('categorias').select('*').order('nombre'),sb.from('config').select('*')]);
-    bodegas=b.data;cats=c.data;cfg=Object.fromEntries(f.data.map(x=>[x.clave,x.valor]));store.set('avx_ses',{yo,bodegas,cats,cfg});
-  }catch(e){if(!off)return mostrarLogin();({yo,bodegas,cats,cfg}=off);toast('Trabajando sin internet')}
+    bodegas=b.data;cats=c.data;cfg=Object.fromEntries(f.data.map(x=>[x.clave,x.valor]));store.set('avx_ses',{yo,bodegas,cats,cfg,empresa});
+  }catch(e){if(!off)return mostrarLogin();({yo,bodegas,cats,cfg}=off);empresa=off.empresa||null;toast('Trabajando sin internet')}
   bodega=+(store.get('avx_bod')||yo.bodega_id||bodegas[0]?.id);
   $('#selBod').innerHTML=bodegas.filter(b=>b.activa).map(b=>`<option value="${b.id}" ${b.id===bodega?'selected':''}>${esc(b.nombre)}</option>`).join('');
   document.querySelectorAll('#who').forEach(w=>w.innerHTML=`<b>${esc(yo.nombre.toUpperCase())}</b><small>${esc({admin:'Administrador',compras:'Compras',cajero:'Cajero'}[yo.rol]||yo.rol)}</small>`);
@@ -1106,18 +1106,18 @@ V.empresas=async()=>{if(!yo.dueno)return ir('bandeja');
   const n=id=>(us||[]).filter(u=>u.empresa_id===id&&u.rol!=='pendiente').length,pe=id=>(us||[]).filter(u=>u.empresa_id===id&&u.rol==='pendiente').length;
   const sinEmp=(us||[]).filter(u=>!u.empresa_id&&!u.dueno);
   main.innerHTML=filtroUI('Supermercados clientes',`<p class="muted" style="margin:6px 0 0;flex:1 1 100%">Cada supermercado tiene un <b>código</b>. Su personal se registra en la entrada con "Crear usuario nuevo" y ese código; el administrador del supermercado (o usted) lo aprueba. Para dar soporte, use "Entrar" y verá el sistema como ese supermercado.</p>`)+(sinEmp.length?`<div class="alertas"><button class="w">${ico('warning')}${sinEmp.length} usuario(s) registrados sin código de supermercado: ${esc(sinEmp.map(u=>u.nombre).join(', '))}. Asígnelos desde "Usuarios" del supermercado.</button></div>`:'');
-  grilla($('#grid'),{rows:es,cols:[{t:'No.',v:e=>e.id},{t:'Supermercado',v:e=>e.nombre,h:e=>`<b>${esc(e.nombre)}</b>${e.id===yo.empresa_id?' <span class="tag ok">Usted está aquí</span>':''}`},{t:'NIT',v:e=>e.nit||''},{t:'Código',v:e=>e.codigo,h:e=>`<code>${esc(e.codigo)}</code>`},{t:'Plan',v:e=>e.plan},{t:'Usuarios',v:e=>n(e.id),n:1},{t:'Por aprobar',v:e=>pe(e.id),h:e=>pe(e.id)?`<span class="tag w">${pe(e.id)}</span>`:'0',n:1},{t:'Contacto',v:e=>[e.contacto,e.telefono].filter(Boolean).join(' · ')},{t:'Estado',v:e=>e.activa?'Activo':'Suspendido',h:e=>e.activa?'<span class="tag ok">Activo</span>':'<span class="tag">Suspendido</span>'}],
+  grilla($('#grid'),{rows:es,cols:[{t:'No.',v:e=>e.id},{t:'Supermercado',v:e=>e.nombre,h:e=>`<b>${esc(e.nombre)}</b>${e.id===yo.empresa_id?' <span class="tag ok">Usted está aquí</span>':''}`},{t:'NIT',v:e=>e.nit||''},{t:'Código',v:e=>e.codigo,h:e=>`<code>${esc(e.codigo)}</code>`},{t:'Tipo',v:e=>e.tipo==='restaurante'?'Restaurante':'Supermercado'},{t:'Plan',v:e=>e.plan},{t:'Usuarios',v:e=>n(e.id),n:1},{t:'Por aprobar',v:e=>pe(e.id),h:e=>pe(e.id)?`<span class="tag w">${pe(e.id)}</span>`:'0',n:1},{t:'Contacto',v:e=>[e.contacto,e.telefono].filter(Boolean).join(' · ')},{t:'Estado',v:e=>e.activa?'Activo':'Suspendido',h:e=>e.activa?'<span class="tag ok">Activo</span>':'<span class="tag">Suspendido</span>'}],
     edit:e=>formEmpresa(e),ver:e=>usuariosEmpresa(e,us||[])});
   $('#bNuevo').onclick=()=>formEmpresa(null)};
 function formEmpresa(e){const nuevo=!e;e=e||{plan:'supermercado',activa:true};
   modal(`<h2>${nuevo?'Supermercado nuevo':'Editar '+esc(e.nombre)}</h2><div class="row"><label style="flex:2 1 260px">Nombre *<input id="eN" value="${esc(e.nombre||'')}"></label><label>NIT<input id="eT" value="${esc(e.nit||'')}"></label><label>Código para registrarse *<input id="eC" value="${esc(e.codigo||'')}" ${nuevo?'':'disabled'} placeholder="Ej. LAESTRELLA"></label></div>
-  <div class="row gap"><label>Plan<select id="eP">${[['basico','Básico'],['negocio','Negocio'],['supermercado','Supermercado']].map(([k,t])=>`<option value="${k}" ${k===e.plan?'selected':''}>${t}</option>`).join('')}</select></label><label>Contacto<input id="eK" value="${esc(e.contacto||'')}"></label><label>Teléfono<input id="eF" value="${esc(e.telefono||'')}"></label><label style="flex:2 1 220px">Correo<input id="eM" type="email" value="${esc(e.email||'')}"></label></div>
+  <div class="row gap"><label>Tipo de negocio<select id="eTi">${[['supermercado','Supermercado / tienda'],['restaurante','Restaurante']].map(([k,t])=>`<option value="${k}" ${k===(e.tipo||'supermercado')?'selected':''}>${t}</option>`).join('')}</select></label><label>Plan<select id="eP">${[['basico','Básico'],['negocio','Negocio'],['supermercado','Supermercado']].map(([k,t])=>`<option value="${k}" ${k===e.plan?'selected':''}>${t}</option>`).join('')}</select></label><label>Contacto<input id="eK" value="${esc(e.contacto||'')}"></label><label>Teléfono<input id="eF" value="${esc(e.telefono||'')}"></label><label style="flex:2 1 220px">Correo<input id="eM" type="email" value="${esc(e.email||'')}"></label></div>
   <div class="row gap"><label style="flex:1 1 100%">Notas (contrato, pagos, etc.)<input id="eO" value="${esc(e.notas||'')}"></label>${nuevo?'':`<label class="chk"><input type="checkbox" id="eA" ${e.activa?'checked':''}> Servicio activo (si lo quita, nadie de ese supermercado puede entrar)</label>`}</div>
   <div class="mfoot">${nuevo?'':`<button class="btn" id="eE">${ico('login')}Entrar a este supermercado</button>`}<button class="btn p" id="eG">${ico('save')}Guardar</button></div>`);
   if(nuevo)$('#eN').oninput=()=>{$('#eC').value=$('#eN').value.toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'').slice(0,14)};
   $('#eG').onclick=async()=>{const nom=$('#eN').value.trim(),cod=$('#eC').value.trim().toUpperCase().replace(/\s+/g,'');if(!nom||!cod)return toast('Nombre y código son obligatorios');$('#eG').disabled=true;
-    let id=e.id;if(nuevo){const {data,error}=await sb.rpc('crear_empresa',{p_nombre:nom,p_nit:$('#eT').value,p_codigo:cod,p_plan:$('#eP').value});if(error){$('#eG').disabled=false;return err(/duplicate|unique/.test(error.message)?'Ese código ya existe, use otro':error)}id=data}
-    const {error}=await sb.from('empresas').update({nombre:nom.toUpperCase(),nit:$('#eT').value.trim()||null,plan:$('#eP').value,contacto:$('#eK').value.trim()||null,telefono:$('#eF').value.trim()||null,email:$('#eM').value.trim()||null,notas:$('#eO').value.trim()||null,...(nuevo?{}:{activa:$('#eA').checked})}).eq('id',id);if(error){$('#eG').disabled=false;return err(error)}
+    let id=e.id;if(nuevo){const {data,error}=await sb.rpc('crear_empresa',{p_nombre:nom,p_nit:$('#eT').value,p_codigo:cod,p_plan:$('#eP').value,p_tipo:$('#eTi').value});if(error){$('#eG').disabled=false;return err(/duplicate|unique/.test(error.message)?'Ese código ya existe, use otro':error)}id=data}
+    const {error}=await sb.from('empresas').update({nombre:nom.toUpperCase(),nit:$('#eT').value.trim()||null,plan:$('#eP').value,tipo:$('#eTi').value,contacto:$('#eK').value.trim()||null,telefono:$('#eF').value.trim()||null,email:$('#eM').value.trim()||null,notas:$('#eO').value.trim()||null,...(nuevo?{}:{activa:$('#eA').checked})}).eq('id',id);if(error){$('#eG').disabled=false;return err(error)}
     cerrar();toast(nuevo?'Supermercado creado. Código para registrarse: '+cod:'Guardado');V.empresas()};
   $('#eE')&&($('#eE').onclick=()=>entrarEmpresa(e))}
 async function entrarEmpresa(e){if(cola().length)return toast('Hay ventas sin subir en este equipo. Espere a tener internet.');
@@ -1125,6 +1125,92 @@ async function entrarEmpresa(e){if(cola().length)return toast('Hay ventas sin su
 function usuariosEmpresa(e,us){const R={admin:'Administrador',compras:'Compras',cajero:'Cajero',pendiente:'Pendiente de aprobar'};const l=us.filter(u=>u.empresa_id===e.id||(!u.empresa_id&&!u.dueno));
   modal(`<h2>Usuarios de ${esc(e.nombre)}</h2><p class="muted">Código para registrarse: <b>${esc(e.codigo)}</b></p><table><thead><tr><th>Nombre</th><th>Rol</th><th></th></tr></thead>${l.map(u=>`<tr><td>${esc(u.nombre)}${u.empresa_id?'':' <span class="tag w">sin supermercado</span>'}${u.dueno?' <span class="tag ok">dueño</span>':''}</td><td><select data-u="${u.id}">${Object.entries(R).map(([k,n])=>`<option value="${k}" ${k===u.rol?'selected':''}>${n}</option>`).join('')}</select></td><td>${u.dueno?'':`<button class="btn s" data-g="${u.id}">Guardar</button>`}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nadie se ha registrado con ese código todavía.</td></tr>'}</table>`);
   $('#mBody').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const id=b.dataset.g,rol=$('#mBody').querySelector(`[data-u="${id}"]`).value;const {error}=await sb.from('perfiles').update({rol,empresa_id:e.id}).eq('id',id);if(error)return err(error);toast('Usuario actualizado');b.textContent='✓'})}
+
+/* ================= MODO RESTAURANTE: solo para empresas con tipo de negocio "restaurante" =================
+   Los supermercados no ven nada de esto. Mesas = pedidos pendientes con nota "MESA n"; la receta de cada plato
+   es el artículo compuesto (al vender un plato se descuentan sus ingredientes). */
+const esResto=()=>empresa?.tipo==='restaurante';
+const esInsumo=p=>/INGREDIENTE|INSUMO/i.test(cats.find(c=>c.id===p.categoria_id)?.nombre||'');
+if(MODO==='pos'){
+  let mesaActual=null,mesaPed=null,ultVista=store.get('avx_ultf');
+  const cajaR=V.caja;
+  V.caja=async()=>{
+    const uf=store.get('avx_ultf');if(uf!==ultVista){ultVista=uf;mesaActual=null;mesaPed=null}   // se cobró: la mesa queda libre
+    if(mesaActual&&mesaPed&&!pedidoActual){mesaActual=null;mesaPed=null}
+    await cajaR();if(!esResto())return;
+    const e=main.querySelector('.empresa');if(e)e.insertAdjacentHTML('beforeend',` <button class="btn mesaB${mesaActual?' on':''}" id="bMesa">${mesaActual?'MESA '+mesaActual+' · cambiar':'Mesas (F7)'}</button>${mesaActual?` <button class="btn p mesaB" id="bComanda">Guardar mesa y comanda (F8)</button>`:''}`);
+    $('#bMesa').onclick=mesas;$('#bComanda')&&($('#bComanda').onclick=guardarMesa);
+    const k=main.querySelector('.keys');if(k)k.insertAdjacentHTML('afterbegin','<button class="kb" id="kF7"><b>F7:</b>Mesas</button><button class="kb" id="kF8"><b>F8:</b>Guardar mesa · comanda</button><i class="ksep"></i>');
+    $('#kF7')&&($('#kF7').onclick=mesas);$('#kF8')&&($('#kF8').onclick=guardarMesa);
+    const cab=main.querySelector('.fact .cab');if(!cab)return;
+    const ps=[...cat.prods.values()].filter(p=>!esInsumo(p)&&precioDe(p,1)>0);
+    const orden=n=>/PLATO|ALMUERZO|MENU|MENÚ/i.test(n)?0:/BEBIDA|JUGO/i.test(n)?1:/ADICION/i.test(n)?2:3;const cs=cats.filter(c=>ps.some(p=>p.categoria_id===c.id)).sort((a,b)=>orden(a.nombre)-orden(b.nombre)||a.nombre.localeCompare(b.nombre));
+    cab.insertAdjacentHTML('afterend',`<div class="platos"><div class="ptabs">${cs.map((c,i)=>`<button data-c="${c.id}" class="${i?'':'on'}">${esc(c.nombre)}</button>`).join('')}</div><div class="pbots" id="pbots"></div></div>`);
+    const pinta=cid=>{$('#pbots').innerHTML=ps.filter(p=>p.categoria_id===cid).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(p=>`<button data-p="${p.id}"><b>${esc(p.nombre)}</b><span>${money(precioDe(p,lista))}</span></button>`).join('')};
+    if(cs.length)pinta(cs[0].id);else $('#pbots').innerHTML='<p class="muted" style="padding:8px">Cree sus platos en Administración → Administrar inventario (categoría PLATOS o BEBIDAS) y aparecerán aquí como botones.</p>';
+    main.querySelector('.ptabs').onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;main.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('on',x===b));pinta(+b.dataset.c)};
+    $('#pbots').onclick=ev=>{const b=ev.target.closest('[data-p]');if(!b)return;agregar(cat.prods.get(+b.dataset.p),1);$('#cod')?.focus()}};
+  async function mesas(){if(!navigator.onLine)return toast('Para manejar mesas se necesita internet');
+    const n=Math.max(1,Math.min(80,+(cfg.mesas||12)));
+    const {data,error}=await sb.from('pedidos').select('*,pedido_items(*),terceros(id,nit,nombre)').eq('estado','pendiente').eq('bodega_id',bodega).like('nota','MESA %');if(error)return err(error);
+    const oc={};(data||[]).forEach(d=>{const m=parseInt(d.nota.slice(5));if(m)oc[m]=d});
+    const min=f=>f?Math.max(0,Math.round((Date.now()-new Date(f))/60000)):0;
+    modal(`<h2>Mesas</h2><div class="mesas">${Array.from({length:n},(_,i)=>i+1).map(m=>`<button data-m="${m}" class="${oc[m]?'oc':''}${m===mesaActual?' act':''}"><b>${m}</b><span>${oc[m]?money(oc[m].total)+'<br>'+min(oc[m].fecha)+' min':'Libre'}</span></button>`).join('')}</div>
+      <p class="muted">Mesa libre: empiece a tomar el pedido. Mesa ocupada (amarilla): siga agregando o cobre con F12.</p><div class="mfoot"><label style="max-width:170px">Número de mesas<input id="nMes" type="number" min="1" max="80" value="${n}"></label>${mesaActual?'<button class="btn" id="sinMesa">Venta de mostrador (sin mesa)</button>':''}</div>`);
+    $('#nMes').onchange=async ev=>{const v=String(Math.max(1,Math.min(80,+ev.target.value||12)));const {error}=await sb.from('config').upsert({clave:'mesas',valor:v});if(error)return err(error);cfg.mesas=v;cerrar();mesas()};
+    $('#sinMesa')&&($('#sinMesa').onclick=()=>{if(carrito.length&&!confirm('Lo que está en pantalla queda sin guardar en la mesa. ¿Seguir?'))return;carrito=[];clearTimeout(guardaCart);store.set('avx_carrito',null);pedidoActual=null;mesaActual=null;mesaPed=null;cerrar();V.caja()});
+    $('#mBody').querySelector('.mesas').onclick=async ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m,d=oc[m];if(d&&!Array.isArray(d.pedido_items)){const {data:its}=await sb.from('pedido_items').select('*').eq('pedido_id',d.id);d.pedido_items=its||[]}
+      if(carrito.length&&(!mesaActual||m!==mesaActual)&&!confirm(mesaActual?'Hay platos sin guardar en la mesa '+mesaActual+'. ¿Cambiar de mesa y perderlos?':'Hay una venta en pantalla. ¿Dejarla y pasar a la mesa '+m+'?'))return;
+      if(d){carrito=d.pedido_items.map(it=>({p:cat.prods.get(it.producto_id)||{id:it.producto_id,nombre:it.nombre,iva:+it.iva,precios:[+it.precio],utilidad:[]},cant:+it.cantidad,precio:+it.precio,manual:true}));
+        d._base={};d.pedido_items.forEach(it=>d._base[it.producto_id]=(d._base[it.producto_id]||0)+ +it.cantidad);cliente=d.terceros;pedidoActual=d;mesaPed=d.id}
+      else{carrito=[];pedidoActual=null;mesaPed=null}
+      clearTimeout(guardaCart);store.set('avx_carrito',null);mesaActual=m;cerrar();V.caja();toast(d?'Mesa '+m+': agregue platos, F8 guarda y manda a cocina, F12 cobra':'Mesa '+m+': tome el pedido y oprima F8 para mandarlo a cocina')}}
+  async function guardarMesa(){if(!esResto())return;if(!mesaActual)return mesas();if(!navigator.onLine)return toast('Para guardar la mesa se necesita internet');
+    let id=pedidoActual?.id;
+    if(!carrito.length){if(!id)return toast('Agregue platos a la mesa');if(!confirm('La mesa '+mesaActual+' quedó sin platos. ¿Liberarla?'))return;
+      const {error}=await sb.from('pedidos').update({estado:'anulado'}).eq('id',id).eq('estado','pendiente');if(error)return err(error);pedidoActual=null;mesaActual=null;mesaPed=null;V.caja();return toast('Mesa liberada')}
+    const total=Math.round(carrito.reduce((s,i)=>s+i.cant*i.precio,0));const base=pedidoActual?._base||{},cur={},nom={};
+    carrito.forEach(i=>{cur[i.p.id]=(cur[i.p.id]||0)+i.cant;nom[i.p.id]=i.p.nombre});
+    const cambios=[...new Set([...Object.keys(cur),...Object.keys(base)])].map(k=>({nombre:nom[k]||cat.prods.get(+k)?.nombre||'',cant:Math.round(((cur[k]||0)-(base[k]||0))*1000)/1000})).filter(x=>x.cant);
+    $('#bComanda')&&($('#bComanda').disabled=true);
+    if(id){const {error}=await sb.from('pedidos').update({total,cliente_id:cliente?.id||null}).eq('id',id).eq('estado','pendiente');if(error)return err(error);
+      const {error:e1}=await sb.from('pedido_items').delete().eq('pedido_id',id);if(e1)return err(e1)}
+    else{const {data:pd,error}=await sb.from('pedidos').insert({bodega_id:bodega,cliente_id:cliente?.id||null,total,estado:'pendiente',nota:'MESA '+mesaActual}).select().single();if(error)return err(error);id=pd.id}
+    const {error:e2}=await sb.from('pedido_items').insert(carrito.map(i=>({pedido_id:id,producto_id:i.p.id,nombre:i.p.nombre,cantidad:i.cant,precio:i.precio,iva:i.p.iva})));if(e2)return err(e2);
+    if(cambios.length)comanda(mesaActual,cambios);
+    const m=mesaActual;carrito=[];clearTimeout(guardaCart);store.set('avx_carrito',null);cliente=null;pedidoActual=null;mesaActual=null;mesaPed=null;V.caja();toast('Mesa '+m+' guardada'+(cambios.length?' y comanda enviada a cocina':''))}
+  function comanda(m,its){const t=$('#ticket');t.hidden=false;t.className='';
+    t.innerHTML=`<div style="text-align:center;font:700 20px monospace">COMANDA · MESA ${m}</div><div style="text-align:center">${new Date().toLocaleString('es-CO')} · ${esc(yo.nombre)}</div><hr>${its.map(i=>`<div style="font:700 18px monospace;margin:4px 0">${i.cant<0?'QUITAR ':''}${Math.abs(i.cant)} x ${esc(i.nombre)}</div>`).join('')}<hr>`;
+    try{window.print()}catch{}setTimeout(()=>{t.hidden=true;t.innerHTML=''},800)}
+  document.addEventListener('keydown',e=>{if(!yo||!esResto()||vista!=='caja'||$('#modal').style.display==='grid')return;if(e.key==='F7'){e.preventDefault();mesas()}if(e.key==='F8'){e.preventDefault();guardarMesa()}});
+}
+if(MODO==='admin'){
+  const infR=V.informes;
+  V.informes=async()=>{await infR();if(!esResto())return;const b=main.querySelector('.ibots');if(!b)return;
+    b.insertAdjacentHTML('beforeend',`<button class="btn p" id="rIng">6-Consumo de ingredientes${ico('restaurant')}</button><button class="btn p" id="rCos">7-Costo de platos${ico('price_check')}</button>`);
+    $('#rIng').onclick=filtroIng;$('#rCos').onclick=costoPlatos};
+  const todasR=async q=>{let all=[],i=0;for(;;){const {data,error}=await q().range(i,i+999);if(error)throw error;all=all.concat(data);if(data.length<1000||all.length>=50000)break;i+=1000}return all};
+  const compsR=()=>todasR(()=>sb.from('producto_componentes').select('kit_id,componente_id,cantidad'));
+  function filtroIng(){const h=iso(new Date()),d=iso(new Date(Date.now()-6*864e5));
+    modal(`<h2>Consumo de ingredientes</h2><div class="row"><label>Fecha inicial<input id="iD" type="date" value="${d}"></label><label>Fecha final<input id="iH" type="date" value="${h}"></label><label>Bodega<select id="iB"><option value="">Todas</option>${bodegas.map(b=>`<option value="${b.id}">${esc(b.nombre)}</option>`).join('')}</select></label></div><p class="muted">Muestra lo que salió de cada ingrediente por los platos vendidos (según la receta), lo que entró por compras y lo que queda.</p><div class="mfoot"><button class="btn p" id="iV">${ico('visibility')}Ver informe</button></div>`);
+    $('#iV').onclick=async()=>{const bt=$('#iV');bt.disabled=true;bt.textContent='Generando…';try{
+      const D=new Date($('#iD').value+'T00:00').toISOString(),H=new Date($('#iH').value+'T23:59:59').toISOString(),bo=+$('#iB').value||null;
+      const cs=await compsR();const ids=new Set(cs.map(c=>c.componente_id));[...cat.prods.values()].filter(esInsumo).forEach(p=>ids.add(p.id));
+      const mv=(await todasR(()=>{let q=sb.from('movimientos').select('producto_id,tipo,cantidad').gte('fecha',D).lte('fecha',H);if(bo)q=q.eq('bodega_id',bo);return q})).filter(m=>ids.has(m.producto_id));
+      const ex=await todasR(()=>{let q=sb.from('existencias').select('producto_id,cantidad');if(bo)q=q.eq('bodega_id',bo);return q});const st={};ex.forEach(x=>st[x.producto_id]=(st[x.producto_id]||0)+ +x.cantidad);
+      const r={};const g=id=>r[id]||(r[id]={con:0,com:0,otr:0});
+      mv.forEach(m=>{const c=+m.cantidad,t=(m.tipo||'').toLowerCase();if(t==='venta'||t.startsWith('anula')||t.startsWith('devol'))g(m.producto_id).con-=c;else if(t==='compra')g(m.producto_id).com+=c;else g(m.producto_id).otr+=c});
+      const rd=x=>Math.round(x*1000)/1000;
+      const rows=[...ids].map(id=>cat.prods.get(id)).filter(Boolean).map(p=>{const x=r[p.id]||{con:0,com:0,otr:0},cu=+p.costo*(1+(+p.iva||0)/100);return [codDe(p),p.nombre,p.unidad||'Und',rd(x.con),rd(x.com),rd(x.otr),rd(st[p.id]||0),cu,x.con*cu]}).filter(x=>x[3]||x[4]||x[5]||x[6]).sort((a,b)=>b[8]-a[8]);
+      const tot=rows.reduce((s,x)=>s+x[8],0);
+      verHoja({nombre:'consumo_ingredientes',filas:[['codigo','ingrediente','und','consumido en ventas','comprado','otros movimientos','stock actual','costo unitario','valor consumido'],...rows],
+        html:encabezado('Consumo de ingredientes')+`<div class="hper">Del ${$('#iD').value} al ${$('#iH').value} · ${esc(bo?bnom(bo):'Todas las bodegas')}</div>`+htabla([{t:'Código'},{t:'Ingrediente'},{t:'Und'},{t:'Consumido',n:1},{t:'Comprado',n:1},{t:'Otros',n:1},{t:'Stock actual',n:1},{t:'Costo unit.',n:1,m:1},{t:'Valor consumido',n:1,m:1}],rows,`<tfoot><tr><td colspan="7"></td><td class="r"><b>Total</b></td><td class="r"><b>${money(tot)}</b></td></tr></tfoot>`)+'<p class="muted">"Consumido" sale de las recetas de los platos vendidos. Si el stock real de la cocina es menor que el "Stock actual", hay desperdicio o pérdida.</p>'})
+    }catch(e){err(e)}finally{bt.disabled=false;bt.innerHTML=ico('visibility')+'Ver informe'}}}
+  async function costoPlatos(){try{const cs=await compsR();const k={};cs.forEach(c=>(k[c.kit_id]=k[c.kit_id]||[]).push(c));
+    const rows=Object.entries(k).map(([id,l])=>{const p=cat.prods.get(+id);if(!p)return null;const costo=l.reduce((s,c)=>{const q=cat.prods.get(c.componente_id);return s+(q?+q.costo*(1+(+q.iva||0)/100)*+c.cantidad:0)},0);const pv=precioDe(p,1);return [codDe(p),p.nombre,l.length,Math.round(costo),pv,pv-Math.round(costo),pv?Math.round(costo/pv*1000)/10+'%':'—']}).filter(Boolean).sort((a,b)=>a[1].localeCompare(b[1]));
+    verHoja({nombre:'costo_de_platos',filas:[['codigo','plato','ingredientes','costo receta','precio venta','ganancia','% costo'],...rows],
+      html:encabezado('Costo de platos (según la receta)')+htabla([{t:'Código'},{t:'Plato'},{t:'Ingred.',n:1},{t:'Costo receta',n:1,m:1},{t:'Precio venta',n:1,m:1},{t:'Ganancia',n:1,m:1},{t:'% Costo',n:1}],rows)+'<p class="muted">La receta de cada plato se arma en la ficha del artículo → pestaña Avanzada → Compuestos (ingrediente y cantidad). Muchos restaurantes buscan que el costo de la receta no pase de un tercio del precio.</p>'})}catch(e){err(e)}}
+}
 
 /* ---------- barra superior: aplicaciones, avatar ---------- */
 if(MODO==='admin'){$('#apps')&&($('#apps').onclick=e=>{e.stopPropagation();$('#appsM').hidden=!$('#appsM').hidden});document.addEventListener('click',e=>{if(!e.target.closest('#appsM'))$('#appsM')&&($('#appsM').hidden=true)});
