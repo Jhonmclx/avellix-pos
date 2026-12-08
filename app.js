@@ -45,7 +45,7 @@ function pintaNet(){const n=$('#net'),q=cola().length;if(!n)return;n.textContent
 window.addEventListener('online',sincronizar);window.addEventListener('offline',pintaNet);setInterval(sincronizar,30000);
 
 /* ---------- sesión ---------- */
-let registrando=false;
+let registrando=false,recuperando=/type=recovery/.test(location.hash);
 $('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando;$('#lBtn').textContent=registrando?'Crear usuario':'Acceder';$('#lReg').textContent=registrando?'Ya tengo usuario':'Crear usuario nuevo'};
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value,password=$('#lPass').value;$('#lMsg').textContent='…';
   const r=registrando?await sb.auth.signUp({email,password,options:{data:{nombre:$('#lNom').value}}}):await sb.auth.signInWithPassword({email,password});
@@ -56,6 +56,7 @@ $('#salir').onclick=async()=>{if(cola().length)return toast('Hay ventas sin subi
 function mostrarLogin(){$('#app').hidden=true;$('#login').hidden=false}
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return mostrarLogin();
+  if(recuperando&&!(await nuevaClave()))return;
   if(navigator.onLine&&!(await segundoPaso()))return;
   const off=store.get('avx_ses');
   try{const {data:p,error}=await sb.from('perfiles').select('*').eq('id',session.user.id).single();if(error)throw error;
@@ -693,6 +694,18 @@ function pedirCodigo(factorId,totp){return new Promise(res=>{$('#app').hidden=tr
     if(error){c.value='';c.focus();return $('#mfaM').textContent='Código incorrecto o vencido. Escriba el código que muestra ahora la app.'}w.hidden=true;res(true)};
   $('#mfaB').onclick=ok;c.oninput=()=>{if(c.value.replace(/\D/g,'').length===6)ok()};c.onkeydown=e=>{if(e.key==='Enter')ok()};
   $('#mfaS').onclick=async()=>{await sb.auth.signOut();w.hidden=true;res(false);mostrarLogin()}})}
+
+
+/* ---------- olvidé mi clave ---------- */
+$('#lOlv')&&($('#lOlv').onclick=async()=>{const email=$('#lEmail').value.trim();if(!email)return $('#lMsg').textContent='Escriba su correo arriba y vuelva a tocar "¿Olvidó su clave?"';
+  $('#lMsg').textContent='Enviando…';const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $('#lMsg').textContent=error?'No se pudo enviar: '+error.message:'Listo. Revise su correo (también la carpeta de spam) y abra el enlace para poner una clave nueva.'});
+function nuevaClave(){return new Promise(res=>{$('#app').hidden=true;$('#login').hidden=true;let w=$('#mfa');if(!w){w=document.createElement('section');w.id='mfa';document.body.appendChild(w)}w.hidden=false;
+  w.innerHTML=`<div class="card mfa"><div class="mlg"><svg aria-hidden="true"><use href="#star"/></svg><b>AVELLIX</b></div><h2>Ponga su clave nueva</h2><label style="text-align:left">Clave nueva (mínimo 8 caracteres)<input id="nc1" type="password" autocomplete="new-password" style="font:inherit;letter-spacing:0;min-height:40px;margin:4px 0 8px;text-align:left"></label><label style="text-align:left">Repita la clave<input id="nc2" type="password" autocomplete="new-password" style="font:inherit;letter-spacing:0;min-height:40px;margin:4px 0 12px;text-align:left"></label><button class="btn p" id="ncB">Guardar clave</button><p id="ncM" class="muted"></p></div>`;
+  $('#nc1').focus();$('#ncB').onclick=async()=>{const a=$('#nc1').value,b=$('#nc2').value;if(a.length<8)return $('#ncM').textContent='Mínimo 8 caracteres';if(a!==b)return $('#ncM').textContent='Las dos claves no coinciden';
+    $('#ncB').disabled=true;let {error}=await sb.auth.updateUser({password:a});
+    if(error&&/aal|assurance/i.test(error.message)){w.hidden=true;if(await segundoPaso()){w.hidden=false;({error}=await sb.auth.updateUser({password:a}))}}
+    $('#ncB').disabled=false;if(error)return $('#ncM').textContent='No se pudo guardar: '+error.message;recuperando=false;history.replaceState(null,'',location.pathname);w.hidden=true;toast('Clave cambiada');res(true)}})}
 
 iniciar().catch(()=>mostrarLogin());
 }
