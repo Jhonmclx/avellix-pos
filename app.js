@@ -57,7 +57,6 @@ function mostrarLogin(){$('#app').hidden=true;$('#login').hidden=false}
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return mostrarLogin();
   if(recuperando&&!(await nuevaClave()))return;
-  if(navigator.onLine&&!(await segundoPaso()))return;
   const off=store.get('avx_ses');
   try{const {data:p,error}=await sb.from('perfiles').select('*').eq('id',session.user.id).single();if(error)throw error;
     if(p.rol==='pendiente'){mostrarLogin();$('#lMsg').textContent='Su usuario está pendiente de aprobación por un administrador.';return}
