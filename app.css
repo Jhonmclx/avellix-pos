@@ -96,3 +96,23 @@ table.grid tbody tr:hover{background:#f3f7fc}table.grid .gact{width:1%;white-spa
 .cgrid tr.nuevo{animation:cnuevo 1.2s ease-out}@keyframes cnuevo{from{background:#fff3c4}to{background:transparent}}
 .cpie{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-top:10px;flex-wrap:wrap}
 .cres{width:auto;min-width:280px;background:#fff;border:1px solid var(--line);border-radius:4px}.cres td{padding:5px 12px}.cres td+td{text-align:right;font-variant-numeric:tabular-nums}
+/* ---- documentos tamaño carta e informes (visor como Starlap) ---- */
+.ibots{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0}.ibots .btn .mi{margin:0 0 0 6px}
+#hojaV{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:60;padding:16px}
+#hojaV .hv{background:#fff;width:min(1000px,100%);height:min(92vh,100%);display:flex;flex-direction:column;border-radius:6px;overflow:hidden}
+#hojaV .mh{background:var(--acc);color:#fff;padding:12px 18px;font-size:16px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+#hojaV .mh button{background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+#hojaV .hvb{display:flex;gap:8px;flex-wrap:wrap;padding:10px 18px}
+#hojaV .hvp{flex:1;overflow:auto;background:#525659;padding:18px;margin:0 18px;border-radius:6px}
+#hojaV .mfoot{padding:10px 18px;justify-content:flex-end}
+.hoja{background:#fff;color:#000;max-width:216mm;min-height:279mm;margin:0 auto;padding:14mm 12mm;font:11px Roboto,Arial,sans-serif;box-shadow:0 2px 10px #0006}
+.hcab{display:flex;align-items:center;gap:20px;margin-bottom:8px}.hlogo{width:170px;display:flex;align-items:center;gap:6px}.hlogo img{max-width:170px;max-height:90px}.hlogo svg{width:34px;height:34px;color:#e5b800}.hlogo b{font-size:18px;color:#1b5e20}
+.hemp{flex:1;text-align:center;display:flex;flex-direction:column;gap:3px}.hemp b{font-size:14px}
+.htit{border:1px solid #000;text-align:center;font-weight:700;font-size:14px;padding:3px;margin:8px 0 4px}.htit.s{font-size:12px;margin-top:14px}
+.hper{font-weight:700;margin:4px 0 6px}
+.hdat{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:8px 0}
+.htab{width:100%;border-collapse:collapse;font-size:10.5px}.htab th{text-align:left;border-bottom:1px solid #000;padding:4px 3px;font-weight:700}.htab td{border:1px solid #c9c9c9;padding:3px}.htab .r{text-align:right}.htab tfoot td{border:0;padding-top:6px}
+.htab tr.hsub td{border-top:0;color:#333;font-size:10px;padding-left:24px}.htab tr.hsub td{display:table-cell}.htab tr.hsub span,.htab tr.hsub b{display:inline-block;margin-right:16px}
+.hmini .htab{font-size:9.5px}
+.hfir{display:flex;justify-content:space-around;margin-top:60px;text-align:center}.hfir div{border-top:1px solid #000;width:38%;padding-top:4px}
+@media print{#ticket.hoja{box-shadow:none;max-width:none;min-height:0;padding:0;margin:0}}
