@@ -1,0 +1,21 @@
+/* Pantalla de inicio de sesión (como Starlap): foto de fondo a pantalla completa y tarjeta oscura.
+   Para poner la foto propia: suba una imagen llamada fondo.jpg a la carpeta del sistema. Si no existe, se ve el degradado. */
+#login.lgS{min-height:100vh;display:grid;align-items:center;justify-items:start;padding:20px 0 20px 18vw;
+  background:linear-gradient(90deg,#0009 0%,#0004 45%,#0000 70%),url(fondo.jpg) center/cover no-repeat,radial-gradient(120% 120% at 80% 20%,#f4b73a 0%,#c8641f 28%,#3b2a22 62%,#14161b 100%);font-family:Roboto,system-ui,sans-serif}
+#login.lgS[hidden]{display:none}
+.lgC{width:min(450px,92vw);background:#13151bd9;backdrop-filter:blur(3px);border-radius:8px;padding:36px 30px 30px;color:#fff;box-shadow:0 20px 60px #0009}
+.lgL{text-align:center;margin-bottom:26px}.lgL svg{width:130px;height:130px;filter:drop-shadow(0 6px 8px #0008)}
+.lgL b{display:block;font:900 34px/1 Roboto;letter-spacing:.1em;color:#ffd21f;margin-top:4px}.lgL small{display:block;font-size:11px;letter-spacing:.32em;color:#b9bec7;text-transform:uppercase;margin-top:6px}
+.lgC h1{font:400 26px Roboto;margin:0 0 20px;color:#fff;text-align:left}
+#login.lgS label{display:block;margin:0 0 16px;font-size:12px;font-weight:500;color:#e6e8ec;text-align:left}
+body #login.lgS input{display:block;width:100%;margin-top:4px;min-height:38px;padding:6px 10px;font-size:16px;color:#111;background:#e8f0fe;border:0;border-bottom:2px solid #ffd21f;border-radius:2px;box-shadow:none}
+body #login.lgS input:focus{outline:2px solid #ffd21f;outline-offset:1px}
+.lgS .pw{display:flex;gap:6px;align-items:center}.lgS .pw input{flex:1}
+.lgS .ojo{background:none;border:0;color:#fff;cursor:pointer;padding:6px;display:grid;place-items:center}.lgS .ojo svg{width:22px;height:22px}
+.lgB{display:block;margin:24px 0 0 auto;background:#ffe500;color:#111;border:0;border-radius:3px;padding:11px 22px;font:700 16px Roboto;letter-spacing:.04em;cursor:pointer}
+.lgB:hover{background:#ffd000}.lgB:disabled{opacity:.6}
+.lgK{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.lgK button{background:none;border:0;color:#ffd21f;cursor:pointer;font-size:13px;padding:4px 0;text-decoration:underline}
+#lMsg{color:#ffd8a8;font-size:14px;margin:10px 0 0;min-height:1em}
+.lgA{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.lgA a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border:2px solid #ffd21f;border-radius:6px;color:#fff;text-decoration:none;font-weight:700}
+.lgA a:hover{background:#ffd21f22}.lgA svg{width:40px;height:40px}
+@media(max-width:800px){#login.lgS{justify-items:center;padding:20px}}

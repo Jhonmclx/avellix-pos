@@ -3,28 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AVELLIX POS</title>
-<meta name="claude:search" content="Entrada de AVELLIX POS con dos opciones: la caja registradora (POS) y la administración web de inventario, precios y compras.">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;900&display=swap" rel="stylesheet">
+<title>AVELLIX · Iniciar sesión</title>
+<meta name="claude:search" content="Página de inicio de AVELLIX POS: inicio de sesión con foto de fondo y tarjeta oscura con la estrella; después de entrar se elige Administración o Caja (P.O.S.).">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="login.css?v=11">
 <style>
-/* VOICE: puerta de entrada sobria
-   IDEA: dos puertas — caja y oficina
-   PICTURE: la estrella AVELLIX grande sobre fondo azul noche, con dos botones
-   COLOUR and TYPE: azul #0d2a4d, estrella dorada, botones blancos; Roboto
-   LAYOUT: una sola pantalla centrada */
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0%,#1d4f8f,#0b1e36 70%);font-family:Roboto,system-ui,sans-serif;color:#fff;padding:20px}
-.c{text-align:center;width:min(640px,100%)}svg{width:130px;height:130px;filter:drop-shadow(0 6px 10px #0006)}
-h1{font:900 46px/1 Roboto;letter-spacing:.14em;margin:10px 0 6px}p{color:#b8c6da;margin:0 0 30px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-a{display:block;background:#fff;color:#0b1e36;text-decoration:none;border-radius:8px;padding:22px;text-align:left;box-shadow:0 10px 30px #0005}
-a b{display:block;font-size:20px;margin-bottom:4px}a span{color:#4b5563;font-size:14px}a:hover{outline:3px solid #ffd54a}
+/* VOICE: entrada de un programa de supermercado, seria y cálida
+   IDEA: la puerta del sistema — foto del negocio detrás, tarjeta oscura con la estrella
+   PICTURE: foto de caja a pantalla completa (fondo.jpg) y tarjeta negra translúcida a la izquierda
+   COLOUR and TYPE: negro translúcido, amarillo #ffd21f de la estrella; Roboto
+   LAYOUT: una sola pantalla, tarjeta a la izquierda */
+*{box-sizing:border-box}body{margin:0}
 </style>
 </head>
 <body>
-<div class="c">
-<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset=".55" stop-color="#e8c21a"/><stop offset="1" stop-color="#9c8210"/></linearGradient></defs><path d="M50 4l13.6 29.3 32 3.6-23.8 21.8 6.6 31.6L50 74.2 21.6 90.3l6.6-31.6L4.4 36.9l32-3.6z" fill="url(#g)" stroke="#8a720a" stroke-width="2"/></svg>
-<h1>AVELLIX</h1><p>Sistema de punto de venta e inventario</p>
-<div class="g"><a href="pos.html"><b>Caja · POS</b><span>Facturar, abrir y cerrar caja, devoluciones, gastos y abonos.</span></a><a href="admin.html"><b>Administración</b><span>Productos, precios, compras, existencias, traslados e informes.</span></a></div>
-</div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff38a"/><stop offset=".5" stop-color="#ffd21f"/><stop offset="1" stop-color="#b08d00"/></linearGradient>
+<symbol id="star" viewBox="0 0 100 100"><path d="M50 4l13.6 29.3 32 3.6-23.8 21.8 6.6 31.6L50 74.2 21.6 90.3l6.6-31.6L4.4 36.9l32-3.6z" fill="url(#gst)" stroke="#8a720a" stroke-width="2"/><path d="M50 4l13.6 29.3L50 50z M95.6 36.9L71.8 58.7 50 50z M78.4 90.3L50 74.2V50z" fill="#fff" opacity=".3"/></symbol></defs></svg>
+<section id="login" class="lgS">
+  <div class="lgC">
+    <div class="lgL"><svg aria-hidden="true"><use href="#star"/></svg><b>AVELLIX</b><small>software para supermercados</small></div>
+    <div id="paso1">
+      <h1>Iniciar sesión</h1>
+      <form id="fLogin">
+        <label>Correo electrónico *<input id="lEmail" type="email" required autocomplete="username"></label>
+        <label>Contraseña *<span class="pw"><input id="lPass" type="password" required autocomplete="current-password"><button type="button" class="ojo" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.3 8.6 1 12c1.3 3.4 5.5 7 11 7s9.7-3.6 11-7c-1.3-3.4-5.5-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></span></label>
+        <button class="lgB" id="lBtn">Acceder</button>
+        <div class="lgK"><a href="admin.html" style="color:#ffd21f;font-size:13px">Crear usuario nuevo</a><button type="button" id="lOlv">¿Olvidó su clave?</button></div>
+        <p id="lMsg"></p>
+      </form>
+    </div>
+    <div id="paso2" hidden>
+      <h1 id="hola">Bienvenido</h1>
+      <div class="lgA">
+        <a href="admin.html" id="aAdm"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd21f" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Administración</a>
+        <a href="pos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd21f" d="M20 4H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7v2H8v2h8v-2h-3v-2h7a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 10H4V6h16v8z"/></svg>Caja · P.O.S.</a>
+      </div>
+      <div class="lgK"><button type="button" id="lSal">Salir</button></div>
+    </div>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{const sb=supabase.createClient('https://tfpyzgtgzfsuclpmystx.supabase.co','sb_publishable_as2ZQEKgbSnClGPZ3Y1tvw_7Sj3lqoB',{auth:{persistSession:true,autoRefreshToken:true}});
+const $=s=>document.querySelector(s),msg=t=>$('#lMsg').textContent=t;
+document.querySelector('.ojo').onclick=()=>{const i=$('#lPass');i.type=i.type==='password'?'text':'password';i.focus()};
+async function elegir(){const {data:{session}}=await sb.auth.getSession();if(!session)return;
+  const {data:p}=await sb.from('perfiles').select('nombre,rol').eq('id',session.user.id).maybeSingle();
+  if(!p||p.rol==='pendiente'){await sb.auth.signOut();return msg('Su usuario está pendiente de aprobación por un administrador.')}
+  if(p.rol==='cajero')return location.href='pos.html';
+  $('#hola').textContent='Hola, '+(p.nombre||'').split(' ')[0];$('#paso1').hidden=true;$('#paso2').hidden=false}
+$('#fLogin').onsubmit=async e=>{e.preventDefault();$('#lBtn').disabled=true;msg('Entrando…');
+  const {error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});$('#lBtn').disabled=false;
+  if(error)return msg(/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':error.message);msg('');elegir()};
+$('#lOlv').onclick=async()=>{const email=$('#lEmail').value.trim();if(!email)return msg('Escriba su correo arriba y vuelva a tocar "¿Olvidó su clave?"');
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')+'admin.html'});msg(error?error.message:'Le enviamos un correo para cambiar la clave.')};
+$('#lSal').onclick=async()=>{await sb.auth.signOut();$('#paso2').hidden=true;$('#paso1').hidden=false};
+elegir()}
+</script>
 </body>
 </html>

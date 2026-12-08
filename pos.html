@@ -6,7 +6,8 @@
 <title>AVELLIX POS · Caja</title>
 <meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="login.css?v=11">
 <style>
 /* VOICE: POS de escritorio, como Starlap POS, más nítido
    IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
@@ -14,15 +15,6 @@
    COLOUR and TYPE: gris ventana, azul #1565c0, grafito #3a3e45, verde visor; Roboto y Roboto Mono
    LAYOUT: pantalla completa sin desplazamiento, como un programa de caja */
 body{background:#c9ced6}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#f0a43a 0%,#c76a2b 35%,#38475c 70%,#1f2a38)}
-.win{width:min(440px,100%);background:#f3f4f6;border:1px solid #6d7783;box-shadow:0 18px 50px #0008}
-.win .tb{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #d6dae0;padding:4px 4px 4px 12px;font-size:14px}
-.win .tb i{display:grid;place-items:center;width:34px;height:26px;background:#c42b2b;color:#fff;font-style:normal;font-weight:700}
-.win .ver{text-align:center;color:#6b7280;font-size:13px;margin:12px 0 0}
-.win form{padding:4px 30px 28px}.win svg{display:block;margin:16px auto 0;width:120px;height:120px;filter:drop-shadow(0 4px 4px #0003)}
-.brand{text-align:center;font:900 34px/1 Roboto;letter-spacing:.14em;color:#4a4f57}.brand small{display:block;font:500 10px Roboto;letter-spacing:.24em;color:#8a909a;margin-top:5px}
-.win label{margin-top:14px;font-size:16px;font-weight:700;color:#23272e}.win input{min-height:44px;font-size:17px;border-radius:2px}
-.win .acc{display:block;margin:22px 0 0 auto;width:60%;min-height:46px;font-size:18px;border-radius:2px}
 .lnk{background:none;border:0;color:var(--acc);cursor:pointer;padding:8px 0;text-decoration:underline;font-size:13px}
 #app{height:100vh;display:flex;flex-direction:column;background:#fff}
 #wt{display:flex;align-items:center;gap:8px;background:#fff;padding:3px 10px;font-size:12.5px;color:#30343a;border-bottom:1px solid #dfe2e6}
@@ -60,44 +52,75 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 .fact .keys{padding:8px 10px;font-size:12.5px;line-height:1.7;flex:1;overflow:auto}.fact .keys b{display:inline-block;min-width:58px;font-weight:700}
 .fact .der .btn{margin:8px;min-height:46px;font-size:16px}
 @media(max-width:900px){#body{grid-template-columns:1fr}#logo{display:none}main{padding:10px}.fact{grid-template-columns:1fr;height:auto}.fact .abajo{grid-template-columns:1fr}}
+
+/* visor inferior como Starlap: cantidad e items, nombre grande, subtotal y total grandes */
+.fact .vis{display:grid;grid-template-columns:140px minmax(0,1fr);grid-template-rows:auto auto;background:#3d4046;color:#fff;border:2px solid #1d1f23}
+.fact .vis>div{padding:6px 12px;border:1px solid #55595f}.fact .vis small{display:block;font-size:11px;color:#c4c8ce;letter-spacing:.04em}
+.fact .vis .vc{text-align:center}.fact .vis .vc small{text-align:left}.fact .vis .q{display:block;font:500 44px/1.05 Roboto;color:#fff}.fact .vis em{font-style:normal;font-size:13px;color:#c4c8ce}
+.fact .vis .n{font:400 30px/1.15 Roboto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}.fact .vis .n span{display:block;font:500 16px Roboto;color:var(--vis);margin-top:2px}
+.fact .vis .vsb span{font:400 34px/1.1 Roboto;color:#8f949b}.fact .vis .vtt span{font:500 46px/1 Roboto;color:#fff;letter-spacing:.01em}
+.fact .vis .vsb{grid-column:1/2;display:none}
+@media(min-width:1100px){.fact .vis{grid-template-columns:140px minmax(0,1.3fr) minmax(0,1fr)}.fact .vis .vc{grid-row:1/3}.fact .vis .vnw{grid-column:2/4}.fact .vis .vsb{display:block;grid-column:2/3}.fact .vis .vtt{grid-column:3/4}}
+.fact .grid td{padding:3px 8px;font-size:15px}.fact .grid input{min-height:26px!important;text-align:right}
+/* panel de atajos: cada atajo también se puede tocar */
+.fact .keys .kb{display:block;width:100%;text-align:left;background:none;border:0;color:#e9ebee;font:inherit;padding:1px 2px;cursor:pointer;line-height:1.55}.fact .keys .kb:hover{background:#ffffff1f;color:#fff}
+.fact .keys .kb b{display:inline-block;min-width:62px}.fact .keys .ksep{display:block;height:10px}
+#status span:first-child{font-weight:700}
+/* ventana de pago (como Starlap, más clara) */
+#modal>.card:has(.pg){width:min(980px,96vw)}#modal .pg{display:flex;flex-direction:column;gap:10px}
+.pgT{display:flex;justify-content:space-between;align-items:baseline;border:1px solid #c3c9d1;padding:10px 14px;background:#fff}.pgT>b{font:500 30px Roboto}.pgT>b span{font-family:'Roboto Mono',monospace;color:#0b6b33}.pgT>span{font-size:18px}
+.pgC{display:flex;align-items:center;gap:10px;border:1px solid #c3c9d1;padding:8px 14px;background:#fff}.pgC span{font-weight:700;font-size:13px}.pgC b{flex:1;border-bottom:1px solid #9aa3ae;padding:2px 4px}
+.pgP{display:grid;grid-template-columns:170px 180px minmax(0,1fr);gap:12px;border:1px solid #c3c9d1;padding:12px;background:#fff}
+.pgPa label{font-size:18px}.pgPa input{font:700 24px 'Roboto Mono',monospace!important;min-height:54px;text-align:right;margin-top:4px}.pgPa small{display:block;color:#5b6470;margin-top:8px;line-height:1.4}
+.pgM{display:flex;flex-direction:column;border:1px solid #9aa3ae;align-self:start}.pgM button{display:flex;justify-content:space-between;gap:6px;background:#fff;border:0;border-bottom:1px solid #e1e4e8;padding:6px 8px;font:500 14px Roboto;text-transform:uppercase;cursor:pointer;text-align:left}
+.pgM button:first-child{background:#1e88e5;color:#fff}.pgM button:hover{background:#cce4f7;color:#000}.pgM button:first-child kbd{color:#000}.pgM kbd{font:700 13px 'Roboto Mono';min-width:18px;text-align:center}
+.pgL table{width:100%}.pgL th{font-size:12px;background:#eef0f3}.pgL td{padding:3px 6px}.pgL .pval{text-align:right;font:700 17px 'Roboto Mono',monospace;min-height:34px}
+.pgR{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pgR small{display:block;font-size:15px}.pgR b{display:block;border:1px solid #9aa3ae;padding:6px 8px;font:700 20px 'Roboto Mono',monospace;text-align:right}
+.pgR div:nth-child(2) b{color:#b3261e}.pgR div:nth-child(3) b{color:#0b6b33}
+.pgF{display:flex;flex-wrap:wrap;gap:12px;align-items:end;border:1px solid #c3c9d1;padding:10px 14px;background:#fff}.pgF label{flex:1 1 220px}
+.pgB{display:flex;gap:8px;margin-left:auto}.pgB .btn{min-width:120px;min-height:58px;font-size:16px;font-weight:700;background:#1e88e5;color:#fff;border-color:#1565c0}.pgB .btn:hover{background:#1565c0}
+#cr{margin:0;min-height:18px}
+@media(max-width:800px){.pgP{grid-template-columns:1fr}.pgB{width:100%}.pgB .btn{flex:1;min-width:0}}
 </style>
 </head>
 <body data-modo="pos">
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset=".55" stop-color="#e8c21a"/><stop offset="1" stop-color="#9c8210"/></linearGradient>
 <symbol id="star" viewBox="0 0 100 100"><path d="M50 4l13.6 29.3 32 3.6-23.8 21.8 6.6 31.6L50 74.2 21.6 90.3l6.6-31.6L4.4 36.9l32-3.6z" fill="url(#gst)" stroke="#8a720a" stroke-width="2"/><path d="M50 4l13.6 29.3L50 50z M95.6 36.9L71.8 58.7 50 50z M78.4 90.3L50 74.2V50z" fill="#fff" opacity=".28"/></symbol></defs></svg>
-<section id="login" hidden>
-  <div class="win">
-    <div class="tb"><span>POS</span><i aria-hidden="true">×</i></div>
-    <p class="ver">AVELLIX POS · Versión 1.0</p>
+<section id="login" class="lgS" hidden>
+  <div class="lgC">
+    <div class="lgL"><svg aria-hidden="true"><use href="#star"/></svg><b>AVELLIX</b><small>P.O.S. · Caja</small></div>
+    <h1>Iniciar sesión</h1>
     <form id="fLogin">
-      <svg aria-hidden="true"><use href="#star"/></svg>
-      <div class="brand">P.O.S.<small>AVELLIX · PUNTO DE VENTA</small></div>
-      <label>Usuario<input id="lEmail" type="email" required autocomplete="username" placeholder="correo"></label>
-      <label>Clave<input id="lPass" type="password" required autocomplete="current-password"></label>
+      <label>Correo electrónico *<input id="lEmail" type="email" required autocomplete="username"></label>
+      <label>Contraseña *<span class="pw"><input id="lPass" type="password" required autocomplete="current-password"><button type="button" class="ojo" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.3 8.6 1 12c1.3 3.4 5.5 7 11 7s9.7-3.6 11-7c-1.3-3.4-5.5-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></span></label>
       <label id="lNomW" hidden>Nombre<input id="lNom"></label>
-      <button class="btn p acc" id="lBtn">Acceder</button>
-      <button type="button" class="lnk" id="lReg">Crear usuario nuevo</button> <button type="button" class="lnk" id="lOlv" style="float:right">¿Olvidó su clave?</button>
-      <p id="lMsg" class="muted" style="margin:4px 0 0"></p>
+      <button class="lgB" id="lBtn">Acceder</button>
+      <div class="lgK"><button type="button" id="lReg">Crear usuario nuevo</button><button type="button" id="lOlv">¿Olvidó su clave?</button></div>
+      <p id="lMsg"></p>
     </form>
   </div>
 </section>
 <div id="app" hidden>
   <div id="wt"><svg aria-hidden="true"><use href="#star"/></svg><span>AVELLIX POS Versión 1.0 - [FACTURACIÓN]</span><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
   <nav id="nav">
-    <div class="m"><button>Facturación</button><div class="dd"><button data-v="caja">Facturar<span class="k">F1</span></button><button data-v="devoluciones">Devoluciones<span class="k">Ctrl+D</span></button><button data-v="precios">Consulta precio<span class="k">Ctrl+C</span></button></div></div>
-    <div class="m"><button>Pedidos</button><div class="dd"><button id="mPed">Tomar pedido (preventa)<span class="k">F6</span></button><button id="mCar">Cargar pedido a la factura<span class="k">Ctrl+P</span></button></div></div>
-    <div class="m"><button>Caja</button><div class="dd"><button data-v="turno">Apertura y cierre Z</button><button data-v="tesoreria">Gastos e ingresos</button></div></div>
-    <div class="m"><button>Cartera</button><div class="dd"><button data-v="cartera">Abonos de clientes<span class="k">Ctrl+K</span></button></div></div>
-    <div class="m"><button>Informes</button><div class="dd"><button data-v="informes">Informes de ventas</button></div></div>
-    <div class="m cmp"><button>Ventana</button><div class="dd"><a href="admin.html">Ir a Administración (web)</a></div></div>
+    <div class="m"><button>Inventario</button><div class="dd"><a href="admin.html#productos">Administrar inventario</a><a href="admin.html#existencias">Ajustes de inventario</a><a href="admin.html#etiquetas">Etiquetas de precio</a><button data-v="precios">Consulta de precio<span class=k>Ctrl+C</span></button><button id="mSal">Salir</button></div></div>
+    <div class="m"><button>Pedidos</button><div class="dd"><button id="mPed">Elaborar pedido<span class="k">F6</span></button><button id="mCar">Cargar pedido a la factura<span class="k">Ctrl+P</span></button><a href="admin.html#pedidos">Lista de pedidos</a></div></div>
+    <div class="m"><button>Facturación</button><div class="dd"><button data-v="caja">Facturar<span class=k>F1</span></button><button data-v="turno">X Financiera<span class=k>Ctrl+X</span></button><button data-v="turno">Cierre diario (Z)</button><button data-v="cartera">Cartera<span class=k>Ctrl+K</span></button><button id="mUlt">Últimas facturas · anular<span class="k">Ctrl+T</span></button><button data-v="devoluciones">Nota crédito (devolución)<span class=k>Ctrl+D</span></button></div></div>
+    <div class="m cmp"><button>Documento soporte</button><div class="dd"><a href="admin.html#compras">Documentos soporte</a></div></div>
+    <div class="m cmp"><button>Traslados</button><div class="dd"><a href="admin.html#traslados">Traslados realizados</a></div></div>
+    <div class="m"><button>Tesorería</button><div class="dd"><button data-v="tesoreria">Ingresos</button><button data-v="tesoreria">Egresos</button><button data-v="tesoreria">Pagos menores</button></div></div>
+    <div class="m cmp"><button>Compras</button><div class="dd"><a href="admin.html#compras">Incluir compra</a><a href="admin.html#cxp">Cuentas por pagar</a></div></div>
+    <div class="m"><button>Informes</button><div class="dd"><button data-v="informes">Menú de informes</button><button data-v="cartera">Consulta de clientes</button></div></div>
+    <div class="m adm"><button>Configuración</button><div class="dd"><a href="admin.html#terceros">Terceros</a><a href="admin.html#usuarios">Usuarios</a><a href="admin.html#bodegas">Bodegas</a><a href="admin.html#vendedores">Vendedores</a><a href="admin.html#categorias">Categorías de productos</a><a href="admin.html#cajas">Cajas</a><a href="admin.html#medios">Medios de pago</a><a href="admin.html#tarifas">Tarifas</a><a href="admin.html#retenciones">Retenciones y deducciones</a><a href="admin.html#config">Parámetros</a></div></div>
+    <div class="m"><button>Ventana</button><div class="dd"><a href="admin.html">Administración (web)</a><button id="mFull">Pantalla completa<span class="k">F11</span></button></div></div>
   </nav>
   <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#star"/></svg><div>P.O.S.</div><small>AVELLIX</small></div><main id="main"></main></div>
-  <div id="status"><span id="stM"></span><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stP"></span><span id="stF"></span></div>
+  <div id="status"><span id="stE"></span><span id="stM"></span><span id="stC"></span><span id="stU"></span><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stP"></span><span id="stF"></span></div>
 </div>
 <div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

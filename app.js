@@ -66,6 +66,7 @@ window.addEventListener('online',sincronizar);window.addEventListener('offline',
 
 /* ---------- sesión ---------- */
 let registrando=false,recuperando=/type=recovery/.test(location.hash);
+document.querySelectorAll('.ojo').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';i.focus()});
 $('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando;$('#lBtn').textContent=registrando?'Crear usuario':'Acceder';$('#lReg').textContent=registrando?'Ya tengo usuario':'Crear usuario nuevo'};
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value,password=$('#lPass').value;$('#lMsg').textContent='…';
   const r=registrando?await sb.auth.signUp({email,password,options:{data:{nombre:$('#lNom').value}}}):await sb.auth.signInWithPassword({email,password});
@@ -92,7 +93,7 @@ async function iniciar(){
 }
 const MODO=document.body.dataset.modo||'pos',INICIO=MODO==='pos'?'caja':'bandeja';
 const VISTAS={pos:['caja','turno','devoluciones','tesoreria','cartera','informes','precios'],admin:['bandeja','productos','existencias','promociones','compras','terceros','traslados','informes','usuarios','config','cartera','pedidos','parametros','etiquetas','cxp','proveedores','vendedores','bodegas','categorias','medios','cajas','tarifas','retenciones']};
-function estado(){const s=$('#stS'),b=$('#stB');if(s)s.textContent='SESIÓN: 1 · '+yo.nombre.toUpperCase();if(b)b.textContent='Bodega: '+bnom(bodega)}
+function estado(){const s=$('#stS'),b=$('#stB');if(s)s.textContent='USUARIO: '+yo.nombre.toUpperCase();if(b)b.textContent='Bodega: '+bnom(bodega)}
 $('#selBod').onchange=e=>{bodega=+e.target.value;store.set('avx_bod',bodega);turno=null;estado();ir(vista)};
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav .m').forEach(m=>m.classList.remove('open'));ir(b.dataset.v)});
 document.querySelectorAll('#nav .m>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.parentNode,o=m.classList.contains('open');document.querySelectorAll('#nav .m').forEach(x=>x.classList.remove('open'));if(!o)m.classList.add('open')});
@@ -111,7 +112,7 @@ function buscador(cb,titulo='Buscar artículo por nombre (F3)'){
     if(e.key==='ArrowDown'){sel=Math.min(sel+1,res.length-1);pinta();e.preventDefault()}if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);pinta();e.preventDefault()}if(e.key==='Escape')cerrar()};
   $('#bres').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr){cerrar();cb(res[+tr.dataset.i])}};
 }
-async function elegirCliente(cb){const {data}=await sb.from('terceros').select('id,nit,nombre').in('tipo',['cliente','ambos']).order('nombre').limit(1000);
+async function elegirCliente(cb){const {data}=await sb.from('terceros').select('id,nit,nombre,email').in('tipo',['cliente','ambos']).order('nombre').limit(1000);
   modal(`<h2>Cliente</h2><input id="kq" placeholder="NIT o nombre"><div style="max-height:50vh;overflow:auto;margin-top:8px"><table id="kl"></table></div><button class="btn gap" id="kn">Crear cliente nuevo</button>`);
   const pinta=()=>{const q=$('#kq').value.toLowerCase();$('#kl').innerHTML=data.filter(t=>(t.nit+t.nombre).toLowerCase().includes(q)).slice(0,60).map(t=>`<tr data-id="${t.id}" style="cursor:pointer"><td>${esc(t.nit)}</td><td>${esc(t.nombre)}</td></tr>`).join('')};
   $('#kq').oninput=pinta;pinta();$('#kq').focus();$('#kl').onclick=e=>{const tr=e.target.closest('tr');if(tr){cerrar();cb(data.find(t=>t.id==tr.dataset.id))}};
@@ -128,9 +129,7 @@ V.caja=async()=>{
   main.innerHTML=`<div class="empresa">${esc(cfg.empresa||'AVELLIX POS')}</div><div class="fact"><div class="izq">
   <div class="cab"><div class="t">FACTURACIÓN <select id="lst">${[1,2,3,4,5,6].map(i=>`<option ${i===lista?'selected':''} value="${i}">(precio ${i})</option>`).join('')}</select></div><label>CÓDIGO:<input id="cod" autocomplete="off"></label></div>
   <div class="grid"><table><thead><tr><th style="width:84px">CANT</th><th>ARTÍCULO</th><th class="r">VR UNITARIO</th><th class="r">TOTAL</th><th class="r">Stock</th><th style="width:36px"></th></tr></thead><tbody id="cart"></tbody></table></div>
-  <div class="abajo"><div class="vis"><div><small>CANT</small><span class="q" id="vq">0</span></div><div><small>ARTÍCULO</small><div class="n" id="vn">—<span>&nbsp;</span></div></div></div>
-  <div class="tots"><span>SUBTOTAL</span><b id="sSub">0</b><span>IVA</span><b id="sIva">0</b><span>DESCUENTO</span><b>0</b><span>TOTAL</span><b id="tot">0</b></div></div></div>
-  <div class="der"><div class="keys"><b>F3:</b>Buscar Art X Nombre<br><b>F12:</b>Facturar<br><br><b>CTRL-Z:</b>Borra Art<br><b>F2:</b>Cliente<br><b>CTRL-U:</b>Última Fact<br><b>CTRL-T:</b>Últimas Facturas<br><b>CTRL-D:</b>Devoluciones<br><b>CTRL-K:</b>Cartera<br><b>CTRL-C:</b>Consulta Precio<br><b>F4:</b>Cambia precio<br><b>ESC:</b>Cerrar ventana<br><br><span style="color:#c4c8ce">Cliente:</span><br><b id="cli" style="min-width:0">${esc(cliente?.nombre||'CONSUMIDOR FINAL')}</b><br><button class="btn s" id="bcli" style="margin-top:4px;color:#20242b">Cambiar (F2)</button></div>
+  <div class="abajo"><div class="vis"><div class="vc"><small>CANT</small><span class="q" id="vq">0</span><em id="vi">Items: 0</em></div><div class="vnw"><div class="n" id="vn">&nbsp;</div></div><div class="vsb"><small>SUBTOTAL</small><span id="vs">$0</span></div><div class="vtt"><small>TOTAL</small><span id="vt">0</span></div></div><div class="tots"><span>SUBTOTAL</span><b id="sSub">0</b><span>IVA</span><b id="sIva">0</b><span>DESCUENTO</span><b>0</b><span>TOTAL</span><b id="tot">0</b></div></div></div><div class="der"><div class="keys"><button class="kb" data-key="F3"><b>F3:</b>Buscar Art X Nombre</button><button class="kb" data-key="F12"><b>F12:</b>Facturar</button><i class="ksep"></i><button class="kb" data-key="c:z"><b>CTRL-Z:</b>Borra Art</button><button class="kb" data-key="c:k"><b>CTRL-K:</b>Cartera</button><button class="kb" data-key="c:u"><b>CTRL-U:</b>Última Fact</button><button class="kb" data-key="c:d"><b>CTRL-D:</b>Devoluciones</button><button class="kb" data-key="c:p"><b>CTRL-P:</b>Cargar Pedido</button><button class="kb" data-key="c:x"><b>CTRL-X:</b>X Financiera</button><button class="kb" data-key="c:t"><b>CTRL-T:</b>Últimas Facturas</button><button class="kb" data-key="c:c"><b>CTRL-C:</b>Consulta Precio</button><button class="kb" data-key="c:l"><b>CTRL-L:</b>Cliente</button><i class="ksep"></i><button class="kb" data-key="F4"><b>F4:</b>Cambia precio</button><button class="kb" data-key="F6"><b>F6:</b>Modo pedido</button><button class="kb" data-key="Escape"><b>ESC:</b>Cerrar ventana</button><br><span style="color:#c4c8ce">Cliente:</span><br><b id="cli" style="min-width:0">${esc(cliente?.nombre||'CONSUMIDOR FINAL')}</b><br><button class="btn s" id="bcli" style="margin-top:4px;color:#20242b">Cambiar (F2)</button></div>
   <button class="btn p" id="cobrar">Facturar (F12)</button></div></div>`;
   const cod=$('#cod');cod.focus();$('#lst').onchange=e=>{lista=+e.target.value;carrito.forEach(i=>{if(!i.manual)i.precio=precioDe(i.p,lista)});pintaCart();cod.focus()};
   cod.onkeydown=async e=>{if(e.key!=='Enter')return;let v=cod.value.trim();if(!v)return;cod.value='';let q=1;const m=v.match(/^(\d+(?:[.,]\d+)?)\*(.+)$/);if(m){q=+m[1].replace(',','.');v=m[2]}
@@ -150,7 +149,7 @@ const filaCart=(i,k,ult)=>`<tr data-k="${k}" class="${ult?'sel':''}"><td><input 
 let guardaCart=null;
 function pintaCart(){const t=$('#cart');if(!t)return;const n=carrito.length,filas=t.querySelectorAll('tr[data-k]');
   if(!n)t.innerHTML='<tr><td colspan="6" class="muted" style="padding:50px 8px;text-align:center">Escanee o escriba un código para empezar.</td></tr>';
-  else if(cambio>=0&&cambio===n-1&&filas.length===n-1){t.querySelector('tr.sel')?.classList.remove('sel');t.insertAdjacentHTML('beforeend',filaCart(carrito[n-1],n-1,true))}
+  else if(cambio>=0&&cambio===n-1&&filas.length===n-1){t.querySelector('tr:not([data-k])')?.remove();t.querySelector('tr.sel')?.classList.remove('sel');t.insertAdjacentHTML('beforeend',filaCart(carrito[n-1],n-1,true))}
   else if(cambio>=0&&cambio===n-1&&filas.length===n){t.querySelector('tr.sel')?.classList.remove('sel');filas[n-1].outerHTML=filaCart(carrito[n-1],n-1,true)}
   else t.innerHTML=carrito.map((i,k)=>filaCart(i,k,k===n-1)).join('');
   cambio=-1;
@@ -159,7 +158,7 @@ function pintaCart(){const t=$('#cart');if(!t)return;const n=carrito.length,fila
     t.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;carrito.splice(+b.dataset.del,1);pintaCart();$('#cod')?.focus()})}
   let tot=0,iva=0;for(const i of carrito){const v=i.cant*i.precio;tot+=v;iva+=v*(1-1/(1+i.p.iva/100))}const u=carrito[n-1];
   $('#tot').textContent=money(tot);$('#sSub').textContent=money(tot-iva);$('#sIva').textContent=money(iva);
-  $('#vq').textContent=u?u.cant:0;$('#vn').innerHTML=u?`${esc(u.p.nombre)}<span>${money(u.precio)}</span>`:'—<span>&nbsp;</span>';
+  $('#vq').textContent=u?u.cant:0;$('#vn').innerHTML=u?`${esc(u.p.nombre)}<span>${money(u.precio)} c/u</span>`:'&nbsp;';$('#vi').textContent='Items: '+n;$('#vs').textContent=money(tot-iva);$('#vt').textContent=money(tot).replace('$','');
   if(u)verStock(u.p);const g=t.closest('.grid');if(g)g.scrollTop=g.scrollHeight;
   clearTimeout(guardaCart);guardaCart=setTimeout(()=>store.set('avx_carrito',{b:bodega,items:carrito.map(i=>({id:i.p.id,cant:i.cant,precio:i.precio,manual:!!i.manual})),cli:cliente,ped:pedidoActual?{id:pedidoActual.id,consecutivo:pedidoActual.consecutivo,vendedor_id:pedidoActual.vendedor_id}:null}),400);
 }
@@ -541,28 +540,32 @@ function abrirTurno(){const cs=cajas.filter(c=>c.activa&&(!c.bodega_id||c.bodega
 function cobrar(){if(!carrito.length)return toast('No hay artículos');if(modoPedido)return guardarPedido();if(!turno&&navigator.onLine)return abrirTurno();
   const bruto=carrito.reduce((s,i)=>s+i.cant*i.precio,0),vis=medios.filter(m=>m.visible!==false);
   const efeN=vis.find(m=>m.permite_cambio)?.nombre||vis[0].nombre;let pagos=[{medio:efeN,valor:Math.round(bruto)}],efeManual=false;
-  modal(`<h2>Cobrar${pedidoActual?' pedido #'+pedidoActual.consecutivo:''}</h2><div class="cob"><div>
-  <div class="cobt"><span>TOTAL A PAGAR</span><b id="mt"></b></div>
-  <div class="row"><label>Descuento ($)<input id="dsc" inputmode="numeric" value="0"></label><label style="flex:2">Vendedor<select id="vd"><option value="">— sin vendedor —</option>${vendedores.filter(v=>v.activo).map(v=>`<option value="${v.id}" ${v.id==(pedidoActual?.vendedor_id||vendedorSel)?'selected':''}>${esc(v.nombre)}</option>`).join('')}</select></label></div>
-  <table class="gap"><thead><tr><th>Medio de pago</th><th class="r">Valor</th><th></th></tr></thead><tbody id="pl"></tbody></table>
-  <div class="cobc"><span>Falta</span><b id="fal"></b><span>Cambio</span><b id="cmb"></b></div><p class="muted" id="cr" style="min-height:20px"></p></div>
-  <div class="cobm"><small>Agregar medio de pago · tecla</small>${vis.map(m=>`<button class="btn" data-m="${esc(m.nombre)}">${m.tecla?`<kbd>${esc(m.tecla)}</kbd>`:''}${esc(m.nombre)}</button>`).join('')}</div></div>
-  <div class="row gap"><button class="btn p" id="ok">Facturar (Enter)</button><button class="btn" id="cn">Cancelar (Esc)</button></div>`);
+  const ivaT=carrito.reduce((a,i)=>{const v=i.cant*i.precio;return a+v*(1-1/(1+i.p.iva/100))},0);
+  modal(`<h2>Pago${pedidoActual?' · pedido #'+pedidoActual.consecutivo:''}</h2><div class="pg">
+  <div class="pgT"><b>TOTAL: <span id="mt"></span></b><span>IVA <b>${money(ivaT)}</b></span></div>
+  <div class="pgC"><span>Cliente (Ctrl+L):</span><b id="pcli">${esc(cliente?.nombre||'CONSUMIDOR FINAL')}</b><button class="btn s" id="pcb">Cambiar</button></div>
+  <div class="pgP"><div class="pgPa"><label>Paga<input id="paga" inputmode="numeric" autocomplete="off"></label><small>Escriba el valor y oprima la letra del medio.<br>"+" pone el saldo.</small></div>
+    <div class="pgM">${vis.map(m=>`<button data-m="${esc(m.nombre)}"><span>${esc(m.nombre)}</span>${m.tecla?`<kbd>${esc(m.tecla)}</kbd>`:''}</button>`).join('')}</div>
+    <div class="pgL"><table><thead><tr><th class="r">Valor</th><th>Forma pago</th><th></th></tr></thead><tbody id="pl"></tbody></table>
+      <div class="pgR"><div><small>Recibo</small><b id="rcb"></b></div><div><small>Saldo</small><b id="fal"></b></div><div><small>Cambio</small><b id="cmb"></b></div></div></div></div>
+  <p class="muted" id="cr"></p>
+  <div class="pgF"><label>Vendedor<select id="vd"><option value="">— sin vendedor —</option>${vendedores.filter(v=>v.activo).map(v=>`<option value="${v.id}" ${v.id==(pedidoActual?.vendedor_id||vendedorSel)?'selected':''}>${esc(v.nombre)}</option>`).join('')}</select></label><label style="max-width:150px">Descuento ($)<input id="dsc" inputmode="numeric" value="0"></label>
+    <div class="pgB"><button class="btn" id="f10" title="Registra la venta sin imprimir">F10 Sin tiquete</button><button class="btn" id="fgr" title="Factura en hoja carta">F.Grande</button><button class="btn p" id="ok">F12 Factura</button></div></div></div>`);
   const dsc=$('#dsc'),tot=()=>Math.round(bruto-num(dsc.value)),suma=()=>pagos.reduce((s,p)=>s+p.valor,0);
   const ajusta=()=>{if(efeManual)return;const e=pagos.find(p=>p.medio===efeN);if(!e)return;e.valor=Math.max(0,tot()-pagos.filter(p=>p!==e).reduce((s,p)=>s+p.valor,0))};
   const upd=()=>{const t=tot(),s=suma(),efe=pagos.filter(p=>medio(p.medio).permite_cambio).reduce((a,p)=>a+p.valor,0);
-    $('#mt').textContent=money(t);$('#fal').textContent=money(Math.max(0,t-s));$('#cmb').textContent=money(Math.max(0,s-t));
+    $('#mt').textContent=money(t);$('#rcb').textContent=money(s);$('#fal').textContent=money(Math.max(0,t-s));$('#cmb').textContent=money(Math.max(0,s-t));
     const cred=pagos.some(p=>esCredito(p.medio)&&p.valor>0);$('#cr').textContent=cred?(cliente?'A crédito de '+cliente.nombre:'Elija un cliente con F2 para vender a crédito'):(s-t>efe?'Solo el efectivo puede dar cambio':'')};
-  const pinta=foco=>{$('#pl').innerHTML=pagos.map((p,i)=>`<tr><td>${esc(p.medio)}</td><td><input data-i="${i}" inputmode="numeric" value="${p.valor}" class="pval"></td><td><button class="btn s" data-x="${i}" aria-label="Quitar">✕</button></td></tr>`).join('');
+  const pinta=foco=>{$('#pl').innerHTML=pagos.map((p,i)=>`<tr><td><input data-i="${i}" inputmode="numeric" value="${p.valor}" class="pval"></td><td>${esc(p.medio)}</td><td><button class="btn s" data-x="${i}" aria-label="Quitar">✕</button></td></tr>`).join('');
     const ins=[...$('#pl').querySelectorAll('[data-i]')];
     ins.forEach(n=>{n.onfocus=()=>n.select();n.oninput=()=>{const p=pagos[n.dataset.i];p.valor=num(n.value);if(p.medio===efeN)efeManual=true;else{ajusta();const e=pagos.findIndex(x=>x.medio===efeN);if(e>-1&&ins[e]!==n)ins[e].value=pagos[e].valor}upd()}});
     $('#pl').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pagos.splice(b.dataset.x,1);if(!pagos.length)pagos=[{medio:efeN,valor:tot()}];efeManual=false;ajusta();pinta()});
-    upd();(ins[foco??ins.length-1]||$('#ok')).focus()};
-  const agregaMedio=n=>{let p=pagos.find(x=>x.medio===n);if(!p){p={medio:n,valor:0};pagos.push(p)}if(n!==efeN){p.valor+=Math.max(0,tot()-suma()+(efeManual?0:(pagos.find(x=>x.medio===efeN)?.valor||0)));efeManual=false;ajusta()}pinta(pagos.indexOf(p))};
+    upd();(foco==='paga'?$('#paga'):ins[foco??ins.length-1]||$('#ok')).focus()};
+  const agregaMedio=n=>{let p=pagos.find(x=>x.medio===n);if(!p){p={medio:n,valor:0};pagos.push(p)}const pg=num($('#paga').value);if(pg>0){$('#paga').value='';if(n===efeN){p.valor=pg;efeManual=true}else{p.valor+=pg;ajusta()}return pinta('paga')}if(n!==efeN){p.valor+=Math.max(0,tot()-suma()+(efeManual?0:(pagos.find(x=>x.medio===efeN)?.valor||0)));efeManual=false;ajusta()}pinta(pagos.indexOf(p))};
   $('#mBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>agregaMedio(b.dataset.m));
   dsc.onfocus=()=>dsc.select();dsc.oninput=()=>{if(num(dsc.value)>0&&!puede('admin')){dsc.value=0;toast('Solo un administrador da descuentos')}ajusta();pinta(0)};
-  $('#cn').onclick=cerrar;
-  const ok=async()=>{const t=tot(),ps=pagos.filter(p=>p.valor>0),s=ps.reduce((a,p)=>a+p.valor,0),cambio=s-t;if(s<t)return toast('Falta '+money(t-s));
+  $('#pcb').onclick=()=>elegirCliente(c=>{cliente=c;const x=$('#cli');if(x)x.textContent=c.nombre;setTimeout(cobrar,60)});
+  const ok=async(modo='tiquete')=>{const t=tot(),ps=pagos.filter(p=>p.valor>0),s=ps.reduce((a,p)=>a+p.valor,0),cambio=s-t;if(s<t)return toast('Falta '+money(t-s));
     const ei=ps.findIndex(p=>medio(p.medio).permite_cambio);if(cambio>0&&(ei<0||ps[ei].valor<cambio))return toast('Solo el efectivo puede dar cambio');
     if(ps.some(p=>esCredito(p.medio))&&!cliente)return toast('Elija el cliente (F2)');
     const aplicados=ps.map((p,i)=>({medio:p.medio,valor:i===ei?p.valor-cambio:p.valor})).filter(p=>p.valor>0);
@@ -572,11 +575,22 @@ function cobrar(){if(!carrito.length)return toast('No hay artículos');if(modoPe
     let res,pend=false;try{const r=await sb.rpc('registrar_venta',{p});if(r.error){if(/fetch|network/i.test(r.error.message))throw r.error;$('#ok').disabled=false;return err(r.error)}res=r.data}
     catch{p.offline=true;store.set('avx_cola',[...cola(),p]);pend=true;res={consecutivo:'P-'+cola().length};pintaNet()}
     const nro=res.numero?((res.prefijo?res.prefijo+' ':'')+res.numero):'#'+res.consecutivo;
-    imprimir({titulo:'Factura de venta '+nro+(pend?' (pendiente de subir)':''),items,total:t,descuento:num(dsc.value),recibido:s,cambio,pagos:aplicados,cliente:cliente?.nombre,vendedor:vendedores.find(v=>v.id===vend)?.nombre});
-    carrito=[];cliente=null;pedidoActual=null;cerrar();V.caja();toast(pend?'Sin internet: venta guardada, se sube sola':'Venta '+nro+' registrada'+(cambio>0?' · cambio '+money(cambio):''))};
-  $('#ok').onclick=ok;
-  $('#mBody').onkeydown=e=>{if(e.key==='Enter'||e.key==='F12'){e.preventDefault();e.stopPropagation();return ok()}if(e.ctrlKey||e.altKey||e.key.length!==1)return;const m=vis.find(x=>(x.tecla||'').toLowerCase()===e.key.toLowerCase());if(m){e.preventDefault();agregaMedio(m.nombre)}};
-  pinta(0)}
+    store.set('avx_ultf',nro);const vta={titulo:'Factura de venta '+nro+(pend?' (pendiente de subir)':''),nro,items,total:t,descuento:num(dsc.value),recibido:s,cambio,pagos:aplicados,cliente,vendedor:vendedores.find(v=>v.id===vend)?.nombre};
+    if(modo==='tiquete')imprimir({...vta,cliente:cliente?.nombre});if(modo==='grande')setTimeout(()=>facturaGrande(vta),50);
+    carrito=[];clearTimeout(guardaCart);store.set('avx_carrito',null);cliente=null;pedidoActual=null;cerrar();V.caja();toast(pend?'Sin internet: venta guardada, se sube sola':'Venta '+nro+' registrada'+(cambio>0?' · cambio '+money(cambio):''))};
+  $('#ok').onclick=()=>ok('tiquete');$('#f10').onclick=()=>ok('nada');$('#fgr').onclick=()=>ok('grande');
+  $('#mBody').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='paga'&&num($('#paga').value)>0){e.preventDefault();return agregaMedio(efeN)}
+    if(e.key==='Enter'||e.key==='F12'){e.preventDefault();e.stopPropagation();return ok('tiquete')}if(e.key==='F10'){e.preventDefault();e.stopPropagation();return ok('nada')}
+    if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();e.stopPropagation();return $('#pcb').click()}
+    if(e.key==='+'){e.preventDefault();const otros=pagos.filter(p=>efeManual||p.medio!==efeN).reduce((a,p)=>a+p.valor,0);$('#paga').value=Math.max(0,tot()-otros);$('#paga').focus();return}
+    if(e.ctrlKey||e.altKey||e.key.length!==1)return;const m=vis.find(x=>(x.tecla||'').toLowerCase()===e.key.toLowerCase());if(m){e.preventDefault();agregaMedio(m.nombre)}};
+  pinta('paga')}
+/* factura en hoja carta (F.Grande) */
+function facturaGrande(v){const b=bodegas.find(x=>x.id===bodega),cj=cajas.find(c=>c.id===cajaId());
+  verHoja({titulo:'Factura '+v.nro,nombre:'factura_'+String(v.nro).replace(/\W+/g,'_'),email:v.cliente?.email||'',filas:[['codigo','cantidad','articulo','iva','v unitario','total'],...v.items.map(i=>[codDe(cat.prods.get(i.producto_id)),i.cantidad,i.nombre,i.iva,i.precio,i.cantidad*i.precio])],
+    html:encabezado('Factura de venta '+esc(v.nro))+`<div class="hdat"><span><b>Fecha:</b> ${new Date().toLocaleString('es-CO')}</span><span><b>Caja:</b> ${esc(cj?.numero??'')} · ${esc(b?.nombre||'')}</span><span><b>Cliente:</b> ${esc(v.cliente?.nombre||'CONSUMIDOR FINAL')}</span><span><b>Nit/C.C.:</b> ${esc(v.cliente?.nit||'222222222222')}</span>${v.vendedor?`<span><b>Vendedor:</b> ${esc(v.vendedor)}</span>`:''}</div>`+
+      htabla([{t:'Código',w:'15%'},{t:'Cant',n:1,w:'7%'},{t:'Artículo'},{t:'IVA',n:1,w:'6%'},{t:'V. Unitario',n:1,m:1,w:'13%'},{t:'Total',n:1,m:1,w:'13%'}],v.items.map(i=>[codDe(cat.prods.get(i.producto_id)),i.cantidad,i.nombre,i.iva+'%',i.precio,i.cantidad*i.precio]),`<tfoot>${v.descuento?`<tr><td colspan="4"></td><td class="r">Descuento</td><td class="r">${money(v.descuento)}</td></tr>`:''}<tr><td colspan="4"></td><td class="r"><b>TOTAL</b></td><td class="r"><b>${money(v.total)}</b></td></tr></tfoot>`)+
+      `<p><b>Forma de pago:</b> ${v.pagos.map(p=>esc(p.medio)+' '+money(p.valor)).join(' · ')}${v.cambio>0?' · Cambio '+money(v.cambio):''}</p><p class="muted">${esc(cj?.resolucion||cfg.resolucion||'')}</p><p style="text-align:center">${esc(cfg.pie||'')}</p>`})}
 
 /* ---------- pedidos: el vendedor arma el pedido y la caja lo factura ---------- */
 async function guardarPedido(){if(!navigator.onLine)return toast('Para enviar pedidos a caja se necesita internet');
@@ -586,7 +600,7 @@ async function guardarPedido(){if(!navigator.onLine)return toast('Para enviar pe
     const {data:pd,error}=await sb.from('pedidos').insert({bodega_id:bodega,cliente_id:cliente?.id||null,vendedor_id:vend,total,nota:$('#pn').value.trim()||null}).select().single();if(error){$('#pg').disabled=false;return err(error)}
     const {error:e2}=await sb.from('pedido_items').insert(carrito.map(i=>({pedido_id:pd.id,producto_id:i.p.id,nombre:i.p.nombre,cantidad:i.cant,precio:i.precio,iva:i.p.iva})));if(e2)return err(e2);
     imprimir({titulo:'PEDIDO #'+pd.consecutivo,items:carrito.map(i=>({cantidad:i.cant,nombre:i.p.nombre,precio:i.precio,iva:i.p.iva})),total,vendedor:vendedores.find(v=>v.id===vend)?.nombre,extra:'<br><b>Pague este pedido en caja</b>'});
-    carrito=[];cliente=null;cerrar();V.caja();toast('Pedido #'+pd.consecutivo+' enviado a caja')};
+    carrito=[];clearTimeout(guardaCart);store.set('avx_carrito',null);cliente=null;cerrar();V.caja();toast('Pedido #'+pd.consecutivo+' enviado a caja')};
   $('#pg').onclick=go;$('#pn').focus();$('#pn').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function cargarPedido(){if(carrito.length)return toast('Termine o borre la factura actual antes de cargar un pedido');
   const {data,error}=await sb.from('pedidos').select('*,pedido_items(*),terceros(id,nit,nombre),vendedores(nombre)').eq('estado','pendiente').eq('bodega_id',bodega).order('id');if(error)return err(error);
@@ -597,7 +611,12 @@ async function cargarPedido(){if(carrito.length)return toast('Termine o borre la
 async function pintaPedidos(){const s=$('#stP');if(!s||!yo)return;try{const {count}=await sb.from('pedidos').select('id',{count:'exact',head:true}).eq('estado','pendiente').eq('bodega_id',bodega);s.textContent='Pedidos por facturar: '+(count||0)+' (Ctrl+P)';s.style.background=count?'#ffd54a':''}catch{}
   if(!canal&&sb.channel){canal=sb.channel('avx-pedidos').on('postgres_changes',{event:'*',schema:'public',table:'pedidos'},()=>pintaPedidos()).subscribe()}}
 const cajaBase=V.caja;V.caja=async()=>{recuperaCart();await cajaBase();const e=main.querySelector('.empresa');if(e){if(modoPedido)e.insertAdjacentHTML('beforeend',' <span class="tag w" style="font-size:14px;vertical-align:middle">MODO PEDIDO · F12 envía el pedido a caja · F6 vuelve a facturar</span>');if(pedidoActual)e.insertAdjacentHTML('beforeend',` <span class="tag ok" style="font-size:14px;vertical-align:middle">Pedido #${pedidoActual.consecutivo}</span>`)}
-  const k=main.querySelector('.keys');if(k)k.insertAdjacentHTML('afterbegin','<b>F6:</b>Modo pedido<br><b>CTRL-P:</b>Cargar pedido<br>');const st=$('#stM');if(st)st.textContent=modoPedido?'MODO PEDIDO':'FACTURACIÓN';pintaPedidos()};
+  pintaStatus();main.querySelectorAll('.kb').forEach(b=>b.onclick=()=>{const k=b.dataset.key,c=k.startsWith('c:');$('#cod')?.focus();document.dispatchEvent(new KeyboardEvent('keydown',{key:c?k.slice(2):k,ctrlKey:c,bubbles:true}))});const st=$('#stM');if(st)st.textContent=modoPedido?'MODO PEDIDO':'FACTURACIÓN';pintaPedidos()};
+function pintaStatus(){const t=(id,v)=>{const x=$('#'+id);if(x)x.textContent=v};const cj=cajas.find(c=>c.id===cajaId());
+  t('stE',(cfg.empresa||'AVELLIX').toUpperCase());t('stC','CAJA: '+(cj?.numero??'—')+(cj?.equipo?' · '+cj.equipo:''));t('stU','Última Fact: '+(store.get('avx_ultf')||'—'))}
+$('#mSal')&&($('#mSal').onclick=()=>$('#salir').click());$('#mFull')&&($('#mFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()});
+$('#mUlt')&&($('#mUlt').onclick=async()=>{if(vista!=='caja')await ir('caja');setTimeout(()=>{$('#cod')?.focus();document.dispatchEvent(new KeyboardEvent('keydown',{key:'t',ctrlKey:true,bubbles:true}))},300)});
+document.addEventListener('keydown',e=>{if(MODO!=='pos'||!yo||!e.ctrlKey)return;const k=e.key.toLowerCase();if(k==='x'&&!getSelection().toString()&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')||k==='x'&&document.activeElement?.id==='cod'){e.preventDefault();ir('turno')}if(k==='l'&&vista==='caja'&&$('#bcli')){e.preventDefault();$('#bcli').click()}});
 const modoPed=()=>{modoPedido=!modoPedido;pedidoActual=null;ir('caja');toast(modoPedido?'Modo pedido: F12 envía el pedido a la caja':'Modo facturación')};
 document.addEventListener('keydown',e=>{if(MODO!=='pos'||!yo)return;const k=e.key.toLowerCase();if(e.key==='F6'){e.preventDefault();modoPed()}if(e.ctrlKey&&k==='p'){e.preventDefault();if(vista!=='caja')ir('caja');cargarPedido()}});
 $('#mPed')&&($('#mPed').onclick=()=>modoPed());$('#mCar')&&($('#mCar').onclick=()=>{if(vista!=='caja')ir('caja');cargarPedido()});
