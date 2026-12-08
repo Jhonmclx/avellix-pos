@@ -58,3 +58,29 @@ kbd{display:inline-block;min-width:22px;text-align:center;margin-right:8px;paddi
 #mfa ol{text-align:left;padding-left:20px;margin:6px 0 10px}#mfa img{display:block;margin:6px auto;background:#fff}
 #mfa input{font:700 30px 'Roboto Mono',monospace;text-align:center;letter-spacing:.35em;margin:12px 0 10px;min-height:56px}
 #mfa .btn.p{width:100%;min-height:46px;font-size:16px}#mfa .lnk{background:none;border:0;color:var(--acc);cursor:pointer;padding:10px 0;text-decoration:underline}
+
+/* ===== Administración con la forma de trabajo de Starlap ===== */
+.mi{width:1em;overflow:hidden;flex:none;font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;vertical-align:middle;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-smoothing:antialiased}
+body[data-modo=admin] main input:not([type=checkbox]):not([type=radio]),body[data-modo=admin] main select,body[data-modo=admin] #mBody input:not([type=checkbox]):not([type=radio]),body[data-modo=admin] #mBody select,body[data-modo=admin] #login input{border:0;border-bottom:1px solid #8d99a6;border-radius:0;background:transparent;padding:4px 2px;min-height:32px;font-size:14px}
+body[data-modo=admin] main input:focus,body[data-modo=admin] main select:focus,body[data-modo=admin] #mBody input:focus,body[data-modo=admin] #mBody select:focus,body[data-modo=admin] #login input:focus{outline:0;border-bottom:2px solid var(--acc)}
+body[data-modo=admin] label{font-size:11.5px;color:#5d6876;font-weight:400}
+body[data-modo=admin] .card{border-color:var(--line);border-radius:4px;box-shadow:0 1px 2px #0000000a}
+body[data-modo=admin] .btn{border-radius:3px;font-size:13px}body[data-modo=admin] .btn.p{background:var(--acc);border-color:var(--acc);box-shadow:0 2px 4px #2f6db540}
+.btn.o{background:#fff;border:1px solid var(--acc);color:var(--acc)}.btn .mi{font-size:18px;margin-right:4px}
+.fcard{display:flex;gap:24px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 22px 20px;margin-bottom:12px}
+.fcard fieldset{flex:1;border:1px solid #d3dae3;border-radius:3px;padding:6px 16px 14px;margin:0;min-width:0}
+.fcard legend{color:var(--acc);font-weight:700;font-size:13px;padding:0 6px}.fcard .row{align-items:end}
+.fcard .nuevo{flex:none}.fcard .rad{display:flex;gap:18px;align-items:center;font-size:13px;flex:1 1 100%}.fcard .rad label{display:flex;gap:6px;align-items:center;font-size:13px;color:#2b323c}.fcard .rad input{width:auto;min-height:0}
+.gcard{padding:0!important;overflow:hidden}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px}
+.gq{display:flex;align-items:center;gap:6px;flex:0 1 260px;color:#5d6876}.gq input{min-height:30px!important}
+.gpag{display:flex;align-items:center;gap:6px;font-size:13px;color:#4a5462;white-space:nowrap}
+.gnav{background:none;border:0;cursor:pointer;color:#3b4350;padding:2px;border-radius:50%}.gnav:disabled{color:#c3c9d1;cursor:default}
+.gwrap{overflow:auto;max-height:calc(100vh - 300px);min-height:120px}
+table.grid{font-size:13px}table.grid th{background:#fff;color:#2b323c;font-weight:500;font-size:12.5px;border-bottom:1px solid var(--line);border-right:1px solid #eef1f4;position:sticky;top:0;z-index:1;padding:9px 8px}
+table.grid td{padding:5px 8px;border-bottom:1px solid #eef1f4;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+table.grid tbody tr:hover{background:#f3f7fc}table.grid .gact{width:1%;white-space:nowrap;padding:2px 4px}
+.gb{background:none;border:0;cursor:pointer;color:#2b323c;padding:3px;border-radius:50%}.gb:hover{background:#e3e9f1}.gb .mi{font-size:19px}
+#modal>.card{border-radius:6px}#modal .mh{background:var(--acc);padding:12px 18px;font-size:16px}
+.obl{text-align:right;color:var(--acc);font-size:12px;margin:0 0 8px}.mfoot{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin:16px -16px -16px;padding:10px 16px;background:#f7f9fb}
+.alertas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.alertas button{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-left:4px solid #e0a12b;border-radius:3px;padding:7px 12px;cursor:pointer;font-size:13px;color:#2b323c}.alertas button.u{border-left-color:#d33}
