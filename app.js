@@ -50,12 +50,13 @@ $('#lReg').onclick=()=>{registrando=!registrando;$('#lNomW').hidden=!registrando
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const email=$('#lEmail').value,password=$('#lPass').value;$('#lMsg').textContent='…';
   const r=registrando?await sb.auth.signUp({email,password,options:{data:{nombre:$('#lNom').value}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error)return $('#lMsg').textContent=r.error.message;
-  if(registrando&&!r.data.session)return $('#lMsg').textContent='Usuario creado. Revise su correo para confirmarlo y luego entre. Un administrador debe aprobarlo.';
+  if(registrando&&!r.data.session)return $('#lMsg').textContent='Si el correo ya tenía usuario, use "Ya tengo usuario" y entre con su clave. Si es nuevo, un administrador debe aprobarlo antes de entrar.';
   iniciar()};
 $('#salir').onclick=async()=>{if(cola().length)return toast('Hay ventas sin subir. Espere a tener internet antes de salir.');await sb.auth.signOut();mostrarLogin()};
 function mostrarLogin(){$('#app').hidden=true;$('#login').hidden=false}
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return mostrarLogin();
+  if(navigator.onLine&&!(await segundoPaso()))return;
   const off=store.get('avx_ses');
   try{const {data:p,error}=await sb.from('perfiles').select('*').eq('id',session.user.id).single();if(error)throw error;
     if(p.rol==='pendiente'){mostrarLogin();$('#lMsg').textContent='Su usuario está pendiente de aprobación por un administrador.';return}
@@ -671,6 +672,27 @@ const bandejaBase=V.bandeja;V.bandeja=async()=>{await bandejaBase();const h=hoy(
   if(bajo.length)al.push(['',`${bajo.length} artículo(s) con precio por debajo del costo`,'informes:margen']);if(vence.length)al.push(['w',`${vence.length} artículo(s) vencen en 15 días o menos`,'informes:vencer']);
   main.insertAdjacentHTML('afterbegin',`<div class="card" style="margin-bottom:14px"><h2>Alertas</h2>${al.length?al.map(([c,t,v])=>`<div class="row" style="align-items:center;justify-content:space-between;border-bottom:1px solid #eef0f3;padding:6px 0"><span><span class="tag ${c}">${c===''?'Urgente':'Revisar'}</span> ${esc(t)}</span><button class="btn s" data-ir="${v}">Ver</button></div>`).join(''):'<p class="muted" style="margin:0">Todo en orden.</p>'}</div>`);
   main.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const [v,s]=b.dataset.ir.split(':');if(s)infSel=s;ir(v)})};
+
+
+/* ---------- código de verificación en cada ingreso (app autenticadora) ---------- */
+async function segundoPaso(){
+  try{const {data:a,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;if(a.currentLevel==='aal2')return true;
+    const {data:f,error:e1}=await sb.auth.mfa.listFactors();if(e1)throw e1;const t=(f.totp||[]).find(x=>x.status==='verified');
+    if(t)return await pedirCodigo(t.id,null);
+    for(const x of (f.all||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
+    const {data:en,error:e2}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'AVELLIX '+new Date().toISOString()});if(e2)throw e2;
+    return await pedirCodigo(en.id,en.totp)}
+  catch(e){await sb.auth.signOut().catch(()=>{});mostrarLogin();$('#lMsg').textContent='No se pudo verificar: '+(e.message||e);return false}}
+function pedirCodigo(factorId,totp){return new Promise(res=>{$('#app').hidden=true;$('#login').hidden=true;let w=$('#mfa');if(!w){w=document.createElement('section');w.id='mfa';document.body.appendChild(w)}w.hidden=false;
+  w.innerHTML=`<div class="card mfa"><div class="mlg"><svg aria-hidden="true"><use href="#star"/></svg><b>AVELLIX</b></div><h2>${totp?'Active el código de verificación':'Código de verificación'}</h2>
+  ${totp?`<ol><li>Instale <b>Google Authenticator</b> o <b>Microsoft Authenticator</b> en su celular.</li><li>Toque <b>+</b> y escanee este código.</li><li>Escriba aquí el código de 6 dígitos que aparece.</li></ol><img src="${esc(totp.qr_code)}" alt="Código QR para la app autenticadora" width="190" height="190"><p class="muted" style="font-size:12px;word-break:break-all">¿No puede escanear? Escriba esta clave en la app: <b>${esc(totp.secret)}</b></p>`:'<p>Abra su app autenticadora y escriba el código de 6 dígitos de AVELLIX. Cambia cada 30 segundos.</p>'}
+  <input id="mfaC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos"><button class="btn p" id="mfaB">Verificar</button><button type="button" class="lnk" id="mfaS">Salir</button><p id="mfaM" class="muted"></p></div>`;
+  const c=$('#mfaC');c.focus();let ocupado=false;
+  const ok=async()=>{const code=c.value.replace(/\D/g,'');if(code.length!==6)return $('#mfaM').textContent='Escriba los 6 dígitos';if(ocupado)return;ocupado=true;$('#mfaB').disabled=true;
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId,code});ocupado=false;$('#mfaB').disabled=false;
+    if(error){c.value='';c.focus();return $('#mfaM').textContent='Código incorrecto o vencido. Escriba el código que muestra ahora la app.'}w.hidden=true;res(true)};
+  $('#mfaB').onclick=ok;c.oninput=()=>{if(c.value.replace(/\D/g,'').length===6)ok()};c.onkeydown=e=>{if(e.key==='Enter')ok()};
+  $('#mfaS').onclick=async()=>{await sb.auth.signOut();w.hidden=true;res(false);mostrarLogin()}})}
 
 iniciar().catch(()=>mostrarLogin());
 }
