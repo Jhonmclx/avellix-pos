@@ -1276,7 +1276,7 @@ if(MODO==='pos'){
   async function camCerrar(){const p=$('#camP');if(cam){try{await cam.stop()}catch{}try{cam.clear()}catch{}cam=null}if(p)p.remove();$('#cod')?.focus()}
   async function camAbrir(){if($('#camP'))return camCerrar();
     if(!navigator.mediaDevices?.getUserMedia)return toast('Este navegador no permite usar la cámara');
-    document.body.insertAdjacentHTML('beforeend',`<div id="camP" role="dialog" aria-label="Leer código con la cámara"><div class="camH"><b>Cámara · leer código</b><button id="camX" aria-label="Cerrar cámara">×</button></div><div id="camV"></div><div class="camM" id="camM">Cargando la cámara…</div><div class="camF"><select id="camS" title="Cámara"></select><span>Acerque el código a 15–25 cm, con buena luz</span></div></div>`);
+    document.body.insertAdjacentHTML('beforeend',`<div id="camP" role="dialog" aria-label="Leer código con la cámara"><div class="camH"><b>Cámara · leer código</b><button id="camX" aria-label="Cerrar cámara">×</button></div><div id="camV"></div><div class="camM" id="camM">Cargando la cámara…</div><div class="camF"><select id="camS" title="Cámara"></select><span>Código acostado, a 20–30 cm, con buena luz y quieto 1 segundo</span></div></div>`);
     $('#camX').onclick=camCerrar;
     try{await cargarLib();
       const F=window.Html5QrcodeSupportedFormats,fm=F?[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE].filter(x=>x!==undefined):undefined;
@@ -1286,11 +1286,11 @@ if(MODO==='pos'){
       const id=cams.find(c=>c.id===pref)?.id||cams.find(c=>/back|trasera|rear|environment/i.test(c.label))?.id||cams[0]?.id;if(id)sel.value=id;
       const iniciar=async cid=>{if(cam){try{await cam.stop()}catch{}}
         cam=new Html5Qrcode('camV',{formatsToSupport:fm,verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
-        await cam.start(cid?{deviceId:{exact:cid}}:{facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w-20,340),height:Math.min(h-20,150)}),aspectRatio:1.333},
+        await cam.start(cid?{deviceId:{exact:cid}}:{facingMode:'environment'},{fps:20,qrbox:(w,h)=>({width:Math.floor(w*.92),height:Math.floor(h*.6)}),disableFlip:false,videoConstraints:{...(cid?{deviceId:{exact:cid}}:{facingMode:'environment'}),width:{ideal:1920},height:{ideal:1080}}},
           txt=>{const now=Date.now();if(txt===camUlt&&now-camT<1800)return;camUlt=txt;camT=now;pitido();
             const c=$('#cod');if(!c)return;c.value=txt;c.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
             setTimeout(async()=>{const p=cat.porCod.get(txt);$('#camM').innerHTML=p?`✓ <b>${esc(p.nombre)}</b> · ${money(precioDe(p,lista))}`:`Código ${esc(txt)}: no está creado`},60)},()=>{});
-        $('#camM').textContent='Listo: acerque el código de barras al recuadro'};
+        const v=$('#camV video');setTimeout(()=>{const r=v?.videoWidth?v.videoWidth+'×'+v.videoHeight:'';$('#camM').textContent='Listo: ponga el código acostado dentro del recuadro'+(r?' · cámara '+r:'')},1200)};
       sel.onchange=async()=>{store.set('avx_cam',sel.value);try{await iniciar(sel.value)}catch(e){$('#camM').textContent='No se pudo usar esa cámara'}};
       await iniciar(id);
     }catch(e){const m=String(e?.message||e);$('#camM').textContent=/Permission|NotAllowed|denied/i.test(m)?'No dio permiso para usar la cámara. Toque el candado junto a la dirección y permita la cámara.':/NotFound|Requested device not found|no camera/i.test(m)?'No se encontró ninguna cámara en este equipo.':m;cam=null}}
