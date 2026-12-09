@@ -6,8 +6,8 @@
 <title>AVELLIX POS · Caja</title>
 <meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=15">
-<link rel="stylesheet" href="login.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="login.css?v=16">
 <style>
 /* VOICE: POS de escritorio, como Starlap POS, más nítido
    IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
@@ -93,6 +93,13 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 .mesas button{min-height:92px;border:2px solid #7cb342;background:#f1f8e9;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .mesas button b{font:700 28px Roboto}.mesas button span{font-size:12px;color:#33691e;text-align:center}
 .mesas button.oc{border-color:#f9a825;background:#fff8e1}.mesas button.oc span{color:#7a5a00;font-weight:700}.mesas button.act{outline:3px solid #1e88e5}
+
+/* lector con cámara */
+.camB{min-height:30px!important;padding:0 8px!important;margin-left:6px;font-size:18px!important;vertical-align:middle}
+#camP{position:fixed;right:236px;bottom:200px;width:min(380px,94vw);background:#1d1f23;color:#fff;border-radius:8px;box-shadow:0 10px 30px #0008;z-index:55;overflow:hidden}
+.camH{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1e88e5}.camH button{background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+#camV{width:100%;min-height:200px;background:#000}#camV video{width:100%!important;display:block}
+.camM{padding:8px 12px;font-size:14px;min-height:20px}.camF{display:flex;gap:8px;align-items:center;padding:0 12px 10px;font-size:12px;color:#c4c8ce}.camF select{max-width:160px;font-size:12px;min-height:28px}
 </style>
 </head>
 <body data-modo="pos">
@@ -135,6 +142,6 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
