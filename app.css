@@ -118,3 +118,9 @@ table.grid tbody tr:hover{background:#f3f7fc}table.grid .gact{width:1%;white-spa
 @media print{#ticket.hoja{box-shadow:none;max-width:none;min-height:0;padding:0;margin:0}}
 .htab th,.htab td{white-space:normal;word-break:break-word}.hmini .htab{table-layout:fixed}
 .empN{margin-left:14px;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw}
+
+/* color de las ventanas que se abren (encabezados) */
+:root{--mh:#141518;--mh2:#2b2d33}
+html.tema-rojo{--mh:#6e1420;--mh2:#8f1d2c}
+html.tema-azul{--mh:#1565c0;--mh2:#1e88e5}
+#modal .mh,.mh{background:var(--mh)!important;color:#fff}

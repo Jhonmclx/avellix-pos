@@ -6,8 +6,8 @@
 <title>AVELLIX POS · Caja</title>
 <meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=20">
-<link rel="stylesheet" href="login.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="login.css?v=21">
 <style>
 /* VOICE: POS de escritorio, como Starlap POS, más nítido
    IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
@@ -78,7 +78,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 .pgR{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pgR small{display:block;font-size:15px}.pgR b{display:block;border:1px solid #9aa3ae;padding:6px 8px;font:700 20px 'Roboto Mono',monospace;text-align:right}
 .pgR div:nth-child(2) b{color:#b3261e}.pgR div:nth-child(3) b{color:#0b6b33}
 .pgF{display:flex;flex-wrap:wrap;gap:12px;align-items:end;border:1px solid #c3c9d1;padding:10px 14px;background:#fff}.pgF label{flex:1 1 220px}
-.pgB{display:flex;gap:8px;margin-left:auto}.pgB .btn{min-width:120px;min-height:58px;font-size:16px;font-weight:700;background:#1e88e5;color:#fff;border-color:#1565c0}.pgB .btn:hover{background:#1565c0}
+.pgB{display:flex;gap:8px;margin-left:auto}.pgB .btn{min-width:120px;min-height:58px;font-size:16px;font-weight:700;background:var(--mh2);color:#fff;border-color:var(--mh)}.pgB .btn:hover{background:var(--mh)}
 #cr{margin:0;min-height:18px}
 @media(max-width:800px){.pgP{grid-template-columns:1fr}.pgB{width:100%}.pgB .btn{flex:1;min-width:0}}
 
@@ -97,7 +97,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 /* lector con cámara */
 .camB{min-height:30px!important;padding:0 8px!important;margin-left:6px;font-size:18px!important;vertical-align:middle}
 #camP{position:fixed;right:236px;bottom:200px;width:min(380px,94vw);background:#1d1f23;color:#fff;border-radius:8px;box-shadow:0 10px 30px #0008;z-index:55;overflow:hidden}
-.camH{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1e88e5}.camH button{background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+.camH{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--mh)}.camH button{background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
 #camV{width:100%;min-height:200px;background:#000}#camV video{width:100%!important;display:block}
 .camM{padding:8px 12px;font-size:14px;min-height:20px}.camF{display:flex;gap:8px;align-items:center;padding:0 12px 10px;font-size:12px;color:#c4c8ce}.camF select{max-width:160px;font-size:12px;min-height:28px}
 
@@ -109,7 +109,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 #body:has(.fact) #logo{padding-top:24px;align-items:flex-end;padding-right:60px}#logo svg{width:82px;height:82px}#logo div{font:400 19px "Segoe UI",Tahoma,Arial;letter-spacing:.16em;color:#5b6068;margin-top:2px}#logo small{font-size:8px}
 #body:has(.fact) main{padding:8px 0 0;overflow:hidden}
 .empresa{font:400 24px/1.1 "Segoe UI",Tahoma,Arial;margin:0;padding:4px 6px 0;color:#1d2026;border:1px solid #c9ced6;border-bottom:0;width:630px;background:#fff}
-.fact{grid-template-columns:630px 130px;grid-template-rows:minmax(0,1fr) auto auto;gap:0 12px;height:calc(100vh - 100px);min-height:420px}
+.fact{grid-template-columns:630px 158px;grid-template-rows:minmax(0,1fr) auto auto;gap:0 12px;height:calc(100vh - 100px);min-height:420px}
 .fact .izq{grid-column:1;grid-row:1;border:1px solid #c9ced6;border-top:0;border-bottom:0;padding:0 6px;background:#fff;grid-template-rows:auto minmax(0,1fr)}
 .fact:has(.platos) .izq{grid-template-rows:auto auto minmax(0,1fr)}
 .fact .der{grid-column:2;grid-row:1;background:#3a3c40;border:0;display:flex;flex-direction:column;margin-top:-36px}
@@ -139,6 +139,15 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 .sesbar button{margin-left:auto;background:none;border:0;color:#eceef1;font:inherit;cursor:pointer;padding:2px 8px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sesbar button:hover{background:#ffffff22}.sesbar button b{font-weight:400}
 .fact .keys{padding:10px 4px 8px 6px;font:400 9.5px/1.4 "Segoe UI",Tahoma,Arial}.fact .keys .kb{font:400 10px/1.45 "Segoe UI",Tahoma,Arial;color:#dfe2e6;padding:0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fact .keys .kb b{font-weight:400;min-width:0;margin-right:3px}.fact .keys .ksep{height:9px}
 .fact .der #cobrar{display:none}
+
+/* v21: fondo de la caja y color de las ventanas (negro por defecto; rojo vino o azul desde Ventana) */
+#body:has(.fact){background:repeating-linear-gradient(135deg,#ffffff0d 0 2px,transparent 2px 14px),linear-gradient(160deg,#2b3038 0%,#1a1d22 55%,#121418 100%)}
+#body:has(.fact) #logo{background:transparent}#body:has(.fact) #logo div{color:#e9ecf0}#body:has(.fact) #logo small{color:#9aa3ae;letter-spacing:.2em}
+.empresa{box-shadow:0 -1px 0 #0000}.fact .izq,.empresa{border-color:#0000}
+.fact .abajo{border-left-color:#0000;background:#fff;padding-top:6px;padding-bottom:6px}.fact .tots{margin-right:6px}
+.sesbar{margin-top:0}
+.fact .der{box-shadow:0 0 0 1px #000}
+.fact .cab .t{letter-spacing:.08em}.fact .keys .kb b{color:#ffd21f;min-width:40px;display:inline-block}.fact .der{background:#24262b}
 #status{font:400 11px "Segoe UI",Tahoma,Arial;background:#f0f0f0}#status span{padding:1px 10px}
 #wt{font:400 12px "Segoe UI",Tahoma,Arial}
 @media(max-width:1000px){#body:has(.fact){grid-template-columns:1fr}#body:has(.fact) #logo{display:none}#body:has(.fact) main{padding:6px;overflow:auto}.empresa{width:auto}.fact{grid-template-columns:minmax(0,1fr) 116px;height:auto}.fact .izq{min-height:360px}.fact .abajo{grid-template-columns:1fr}}
@@ -166,7 +175,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
   </div>
 </section>
 <div id="app" hidden>
-  <div id="wt"><svg aria-hidden="true"><use href="#avx"/></svg><span>AVELLIX POS Versión 1.0 - [FACTURACIÓN]</span><button id="bMenu" title="Menú principal (Ctrl+M)">☰ Menú</button><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
+  <div id="wt"><svg aria-hidden="true"><use href="#avx"/></svg><span>AVELLIX · Caja registradora</span><button id="bMenu" title="Menú principal (Ctrl+M)">☰ Menú</button><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
   <nav id="nav">
     <div class="m"><button>Inventario</button><div class="dd"><a href="admin.html#productos">Administrar inventario</a><a href="admin.html#existencias">Ajustes de inventario</a><a href="admin.html#etiquetas">Etiquetas de precio</a><button data-v="precios">Consulta de precio<span class=k>Ctrl+C</span></button><button id="mSal">Salir</button></div></div>
     <div class="m"><button>Pedidos</button><div class="dd"><button id="mPed">Elaborar pedido<span class="k">F6</span></button><button id="mCar">Cargar pedido a la factura<span class="k">Ctrl+P</span></button><a href="admin.html#pedidos">Lista de pedidos</a></div></div>
@@ -178,15 +187,15 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
     <div class="m cmp"><button>Compras</button><div class="dd"><a href="admin.html#compras">Incluir compra</a><a href="admin.html#cxp">Cuentas por pagar</a></div></div>
     <div class="m"><button>Informes</button><div class="dd"><button data-v="informes">Menú de informes</button><button data-v="cartera">Consulta de clientes</button></div></div>
     <div class="m adm"><button>Configuración</button><div class="dd"><a href="admin.html#terceros">Terceros</a><a href="admin.html#usuarios">Usuarios</a><a href="admin.html#bodegas">Bodegas</a><a href="admin.html#vendedores">Vendedores</a><a href="admin.html#categorias">Categorías de productos</a><a href="admin.html#cajas">Cajas</a><a href="admin.html#medios">Medios de pago</a><a href="admin.html#tarifas">Tarifas</a><a href="admin.html#retenciones">Retenciones y deducciones</a><a href="admin.html#config">Parámetros</a></div></div>
-    <div class="m"><button>Ventana</button><div class="dd"><a href="admin.html">Administración (web)</a><button id="mFull">Pantalla completa<span class="k">F11</span></button></div></div>
+    <div class="m"><button>Ventana</button><div class="dd"><a href="admin.html">Administración (web)</a><button data-tema="negro">Ventanas en negro</button><button data-tema="rojo">Ventanas en rojo vino</button><button data-tema="azul">Ventanas en azul</button><button id="mFull">Pantalla completa<span class="k">F11</span></button></div></div>
   </nav>
-  <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#avx"/></svg><div>P.O.S.</div><small>AVELLIX</small></div><main id="main"></main></div>
+  <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#avx"/></svg><div>AVELLIX</div><small>PUNTO DE VENTA</small></div><main id="main"></main></div>
   <div id="status"><span id="stE"></span><span id="stM"></span><span id="stC"></span><span id="stU"></span><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stP"></span><span id="stF"></span></div>
 </div>
 <div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
