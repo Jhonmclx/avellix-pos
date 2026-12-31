@@ -1,6 +1,6 @@
 {
-  "name": "AVELLIX POS",
-  "short_name": "AVELLIX",
+  "name": "VYNTARA POS",
+  "short_name": "VYNTARA",
   "description": "Caja, inventario y compras para supermercados y restaurantes",
   "start_url": "index.html",
   "scope": "./",

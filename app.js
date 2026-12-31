@@ -26,7 +26,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+Math.round(+n||0).toLocaleString('es-CO');
 const fecha=d=>new Date(d).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3800)};
-const modal=h=>{$('#mBody').onkeydown=null;const m=h.match(/^<h2>(.*?)<\/h2>/s);$('#mT').innerHTML=m?m[1]:'AVELLIX POS';$('#mBody').innerHTML=m?h.slice(m[0].length):h;$('#modal').style.display='grid'};const cerrar=()=>{$('#modal').style.display='none'};
+const modal=h=>{$('#mBody').onkeydown=null;const m=h.match(/^<h2>(.*?)<\/h2>/s);$('#mT').innerHTML=m?m[1]:'VYNTARA POS';$('#mBody').innerHTML=m?h.slice(m[0].length):h;$('#modal').style.display='grid'};const cerrar=()=>{$('#modal').style.display='none'};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrar()});$('#mX').onclick=()=>cerrar();
 const err=e=>{const m=String(e?.message||e);toast(/Failed to fetch|NetworkError|Load failed|aborted|AbortError/i.test(m)?'No hubo conexión con el servidor. Revise el internet e intente de nuevo.':'Error: '+m);console.error(e)};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const hoy=()=>iso(new Date());
@@ -109,10 +109,10 @@ async function iniciar(){
   if(!session&&!(off&&(se||!enLinea())))return mostrarLogin();
   if(session&&recuperando&&!(await nuevaClave()))return;
   try{if(!session)throw new Error('sin internet');const {data:p,error}=await sb.from('perfiles').select('*').eq('id',session.user.id).single();if(error){if(off&&fallaRed(error))throw error;mostrarLogin();$('#lMsg').textContent=fallaRed(error)?'No hay internet. Conéctese una vez para entrar.':'Error: '+error.message;return}
-    if(!p.empresa_id&&!p.dueno){mostrarLogin();$('#lMsg').textContent='Su usuario no tiene supermercado. Pida al administrador el código y regístrese de nuevo, o comuníquese con AVELLIX.';return}
+    if(!p.empresa_id&&!p.dueno){mostrarLogin();$('#lMsg').textContent='Su usuario no tiene supermercado. Pida al administrador el código y regístrese de nuevo, o comuníquese con VYNTARA.';return}
     if(p.rol==='pendiente'){mostrarLogin();$('#lMsg').textContent='Su usuario está pendiente de aprobación por el administrador de su supermercado.';return}
     const {data:em}=await sb.from('empresas').select('*').eq('id',p.empresa_id).maybeSingle();
-    if(!p.dueno&&(!em||!em.activa)){mostrarLogin();$('#lMsg').textContent='El servicio de su supermercado está suspendido. Comuníquese con AVELLIX.';return}
+    if(!p.dueno&&(!em||!em.activa)){mostrarLogin();$('#lMsg').textContent='El servicio de su supermercado está suspendido. Comuníquese con VYNTARA.';return}
     empresa=em||{id:p.empresa_id,nombre:''};
     if(store.get('avx_emp')!==p.empresa_id){idb.del('avx_cat');['avx_cat','avx_cat_ts','avx_carrito','avx_bod','avx_caja','avx_extra','avx_ses','avx_turno','avx_ultf','avx_vend'].forEach(k=>localStorage.removeItem(k));if(cola().length)console.warn('ventas pendientes de otra empresa');store.set('avx_emp',p.empresa_id)}
     yo={...p,email:session.user.email};
@@ -168,7 +168,7 @@ let carrito=[],lista=1,cliente=null;
 V.caja=async()=>{
   const t=await miTurno();
   if(t&&t.bodega_id!==bodega){bodega=t.bodega_id;store.set('avx_bod',bodega);$('#selBod').value=bodega;estado()}
-  main.innerHTML=`<div class="empresa">${esc(cfg.empresa||'AVELLIX POS')}</div><div class="fact"><div class="izq">
+  main.innerHTML=`<div class="empresa">${esc(cfg.empresa||'VYNTARA POS')}</div><div class="fact"><div class="izq">
   <div class="cab"><div class="t">VENTA <select id="lst">${[1,2,3,4,5,6].map(i=>`<option ${i===lista?'selected':''} value="${i}">(lista ${i})</option>`).join('')}</select></div><label>Código de barras<input id="cod" autocomplete="off"></label></div>
   <div class="grid"><table><thead><tr><th style="width:84px">CANT</th><th>ARTÍCULO</th><th class="r">VR UNITARIO</th><th class="r">TOTAL</th><th class="r">Stock</th><th style="width:36px"></th></tr></thead><tbody id="cart"></tbody></table></div>
 </div><div class="der"><div class="keys"><button class="kb" data-key="F3"><b>F3</b>Buscar producto</button><button class="kb" data-key="F12"><b>F12</b>Cobrar</button><i class="ksep"></i><button class="kb" data-key="c:z"><b>Ctrl+Z</b>Quitar el último</button><button class="kb" data-key="c:k"><b>Ctrl+K</b>Créditos de clientes</button><button class="kb" data-key="c:u"><b>Ctrl+U</b>Ver último recibo</button><button class="kb" data-key="c:d"><b>Ctrl+D</b>Devolver producto</button><button class="kb" data-key="c:p"><b>Ctrl+P</b>Traer pedido</button><button class="kb" data-key="c:x"><b>Ctrl+X</b>Corte de caja</button><button class="kb" data-key="c:t"><b>Ctrl+T</b>Historial de ventas</button><button class="kb" data-key="c:c"><b>Ctrl+C</b>Ver precio</button><button class="kb" data-key="c:l"><b>Ctrl+L</b>Elegir cliente</button><button class="kb" data-key="c:m"><b>Ctrl+M</b>Mostrar menú</button><i class="ksep"></i><button class="kb" data-key="F4"><b>F4</b>Otro precio</button><button class="kb" data-key="F6"><b>F6</b>Tomar pedido</button><button class="kb" data-key="Escape"><b>Esc</b>Cerrar</button></div>
@@ -556,7 +556,7 @@ V.config=async()=>{if(!tiene('config'))return ir('caja');
   $('#ac').onclick=async()=>{const n=$('#nc').value.trim().toUpperCase();if(!n)return;const {data,error}=await sb.from('categorias').insert({nombre:n}).select().single();if(error)return err(error);cats.push(data);cats.sort((a,b)=>a.nombre.localeCompare(b.nombre));V.config()};
 };
 
-/* ================= AVELLIX 2 · lo de Starlap y más ================= */
+/* ================= VYNTARA 2 · lo de Starlap y más ================= */
 let medios=[],vendedores=[],cajas=[],tarifas=[],retenciones=[],pedidoActual=null,vendedorSel=store.get('avx_vend'),modoPedido=false,canal=null;
 const cajaId=()=>+store.get('avx_caja')||null;
 const num=v=>+String(v??'').replace(/[^\d.,-]/g,'').replace(/\./g,'').replace(',','.')||0;
@@ -662,7 +662,7 @@ async function pintaPedidos(){const s=$('#stP');if(!s||!yo)return;try{const {cou
 const cajaBase=V.caja;V.caja=async()=>{recuperaCart();await cajaBase();const e=main.querySelector('.empresa');if(e){if(modoPedido)e.insertAdjacentHTML('beforeend',' <span class="tag w" style="font-size:14px;vertical-align:middle">MODO PEDIDO · F12 envía el pedido a caja · F6 vuelve a facturar</span>');if(pedidoActual)e.insertAdjacentHTML('beforeend',` <span class="tag ok" style="font-size:14px;vertical-align:middle">Pedido #${pedidoActual.consecutivo}</span>`)}
   pintaStatus();main.querySelectorAll('.kb').forEach(b=>b.onclick=()=>{const k=b.dataset.key,c=k.startsWith('c:');$('#cod')?.focus();document.dispatchEvent(new KeyboardEvent('keydown',{key:c?k.slice(2):k,ctrlKey:c,bubbles:true}))});const st=$('#stM');if(st)st.textContent=modoPedido?'MODO PEDIDO':'VENTA';pintaPedidos()};
 function pintaStatus(){const t=(id,v)=>{const x=$('#'+id);if(x)x.textContent=v};const cj=cajas.find(c=>c.id===cajaId());
-  t('stE',(cfg.empresa||'AVELLIX').toUpperCase());t('stC','CAJA: '+(cj?.numero??'—')+(cj?.equipo?' · '+cj.equipo:''));t('stU','Última Fact: '+(store.get('avx_ultf')||'—'))}
+  t('stE',(cfg.empresa||'VYNTARA').toUpperCase());t('stC','CAJA: '+(cj?.numero??'—')+(cj?.equipo?' · '+cj.equipo:''));t('stU','Última Fact: '+(store.get('avx_ultf')||'—'))}
 $('#mSal')&&($('#mSal').onclick=()=>$('#salir').click());$('#mFull')&&($('#mFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()});
 $('#mUlt')&&($('#mUlt').onclick=async()=>{if(vista!=='caja')await ir('caja');setTimeout(()=>{$('#cod')?.focus();document.dispatchEvent(new KeyboardEvent('keydown',{key:'t',ctrlKey:true,bubbles:true}))},300)});
 document.addEventListener('keydown',e=>{if(MODO!=='pos'||!yo||!e.ctrlKey)return;const k=e.key.toLowerCase();if(k==='x'&&!getSelection().toString()&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')||k==='x'&&document.activeElement?.id==='cod'){e.preventDefault();ir('turno')}if(k==='l'&&vista==='caja'&&$('#bcli')){e.preventDefault();$('#bcli').click()}});
@@ -872,12 +872,12 @@ async function segundoPaso(){
     const {data:f,error:e1}=await sb.auth.mfa.listFactors();if(e1)throw e1;const t=(f.totp||[]).find(x=>x.status==='verified');
     if(t)return await pedirCodigo(t.id,null);
     for(const x of (f.all||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
-    const {data:en,error:e2}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'AVELLIX '+new Date().toISOString()});if(e2)throw e2;
+    const {data:en,error:e2}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'VYNTARA '+new Date().toISOString()});if(e2)throw e2;
     return await pedirCodigo(en.id,en.totp)}
   catch(e){await sb.auth.signOut().catch(()=>{});mostrarLogin();$('#lMsg').textContent='No se pudo verificar: '+(e.message||e);return false}}
 function pedirCodigo(factorId,totp){return new Promise(res=>{$('#app').hidden=true;$('#login').hidden=true;let w=$('#mfa');if(!w){w=document.createElement('section');w.id='mfa';document.body.appendChild(w)}w.hidden=false;
-  w.innerHTML=`<div class="card mfa"><div class="mlg"><svg aria-hidden="true"><use href="#avx"/></svg><b>AVELLIX</b></div><h2>${totp?'Active el código de verificación':'Código de verificación'}</h2>
-  ${totp?`<ol><li>Instale <b>Google Authenticator</b> o <b>Microsoft Authenticator</b> en su celular.</li><li>Toque <b>+</b> y escanee este código.</li><li>Escriba aquí el código de 6 dígitos que aparece.</li></ol><img src="${esc(totp.qr_code)}" alt="Código QR para la app autenticadora" width="190" height="190"><p class="muted" style="font-size:12px;word-break:break-all">¿No puede escanear? Escriba esta clave en la app: <b>${esc(totp.secret)}</b></p>`:'<p>Abra su app autenticadora y escriba el código de 6 dígitos de AVELLIX. Cambia cada 30 segundos.</p>'}
+  w.innerHTML=`<div class="card mfa"><div class="mlg"><svg aria-hidden="true"><use href="#avx"/></svg><b>VYNTARA</b></div><h2>${totp?'Active el código de verificación':'Código de verificación'}</h2>
+  ${totp?`<ol><li>Instale <b>Google Authenticator</b> o <b>Microsoft Authenticator</b> en su celular.</li><li>Toque <b>+</b> y escanee este código.</li><li>Escriba aquí el código de 6 dígitos que aparece.</li></ol><img src="${esc(totp.qr_code)}" alt="Código QR para la app autenticadora" width="190" height="190"><p class="muted" style="font-size:12px;word-break:break-all">¿No puede escanear? Escriba esta clave en la app: <b>${esc(totp.secret)}</b></p>`:'<p>Abra su app autenticadora y escriba el código de 6 dígitos de VYNTARA. Cambia cada 30 segundos.</p>'}
   <input id="mfaC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos"><button class="btn p" id="mfaB">Verificar</button><button type="button" class="lnk" id="mfaS">Salir</button><p id="mfaM" class="muted"></p></div>`;
   const c=$('#mfaC');c.focus();let ocupado=false;
   const ok=async()=>{const code=c.value.replace(/\D/g,'');if(code.length!==6)return $('#mfaM').textContent='Escriba los 6 dígitos';if(ocupado)return;ocupado=true;$('#mfaB').disabled=true;
@@ -892,7 +892,7 @@ $('#lOlv')&&($('#lOlv').onclick=async()=>{const email=$('#lEmail').value.trim();
   $('#lMsg').textContent='Enviando…';const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   $('#lMsg').textContent=error?'No se pudo enviar: '+error.message:'Listo. Revise su correo (también la carpeta de spam) y abra el enlace para poner una clave nueva.'});
 function nuevaClave(){return new Promise(res=>{$('#app').hidden=true;$('#login').hidden=true;let w=$('#mfa');if(!w){w=document.createElement('section');w.id='mfa';document.body.appendChild(w)}w.hidden=false;
-  w.innerHTML=`<div class="card mfa"><div class="mlg"><svg aria-hidden="true"><use href="#avx"/></svg><b>AVELLIX</b></div><h2>Ponga su clave nueva</h2><label style="text-align:left">Clave nueva (mínimo 8 caracteres)<input id="nc1" type="password" autocomplete="new-password" style="font:inherit;letter-spacing:0;min-height:40px;margin:4px 0 8px;text-align:left"></label><label style="text-align:left">Repita la clave<input id="nc2" type="password" autocomplete="new-password" style="font:inherit;letter-spacing:0;min-height:40px;margin:4px 0 12px;text-align:left"></label><button class="btn p" id="ncB">Guardar clave</button><p id="ncM" class="muted"></p></div>`;
+  w.innerHTML=`<div class="card mfa"><div class="mlg"><svg aria-hidden="true"><use href="#avx"/></svg><b>VYNTARA</b></div><h2>Ponga su clave nueva</h2><label style="text-align:left">Clave nueva (mínimo 8 caracteres)<input id="nc1" type="password" autocomplete="new-password" style="font:inherit;letter-spacing:0;min-height:40px;margin:4px 0 8px;text-align:left"></label><label style="text-align:left">Repita la clave<input id="nc2" type="password" autocomplete="new-password" style="font:inherit;letter-spacing:0;min-height:40px;margin:4px 0 12px;text-align:left"></label><button class="btn p" id="ncB">Guardar clave</button><p id="ncM" class="muted"></p></div>`;
   $('#nc1').focus();$('#ncB').onclick=async()=>{const a=$('#nc1').value,b=$('#nc2').value;if(a.length<8)return $('#ncM').textContent='Mínimo 8 caracteres';if(a!==b)return $('#ncM').textContent='Las dos claves no coinciden';
     $('#ncB').disabled=true;let {error}=await sb.auth.updateUser({password:a});
     if(error&&/aal|assurance/i.test(error.message)){w.hidden=true;if(await segundoPaso()){w.hidden=false;({error}=await sb.auth.updateUser({password:a}))}}
@@ -1029,7 +1029,7 @@ V.traslados=async()=>{
 
 /* ================= DOCUMENTOS TAMAÑO CARTA E INFORMES (como Starlap) ================= */
 const codDe=p=>p?.codigos?.[0]?.codigo||'';
-const encabezado=titulo=>`<div class="hcab"><div class="hlogo">${cfg.logo?`<img src="${esc(cfg.logo)}" alt="">`:`<svg aria-hidden="true"><use href="#avx"/></svg><b>${esc(cfg.empresa||'AVELLIX')}</b>`}</div>
+const encabezado=titulo=>`<div class="hcab"><div class="hlogo">${cfg.logo?`<img src="${esc(cfg.logo)}" alt="">`:`<svg aria-hidden="true"><use href="#avx"/></svg><b>${esc(cfg.empresa||'VYNTARA')}</b>`}</div>
   <div class="hemp"><b>${esc(cfg.empresa||'')}</b><span>Nit. ${esc(cfg.nit||'')}${cfg.regimen_txt?' '+esc(cfg.regimen_txt):''}</span>${cfg.direccion?`<span>Dir. ${esc(cfg.direccion)}</span>`:''}${cfg.telefono?`<span>Teléfono ${esc(cfg.telefono)}</span>`:''}</div></div><div class="htit">${titulo}</div>`;
 /* tabla del documento: cab=[{t,n(numérico),w}], filas=[[...]] */
 const htabla=(cab,filas,pie='')=>`<table class="htab"><thead><tr>${cab.map(c=>`<th class="${c.n?'r':''}" ${c.w?`style="width:${c.w}"`:''}>${c.t}</th>`).join('')}</tr></thead><tbody>${filas.map(f=>f.sub?`<tr class="hsub"><td colspan="${cab.length}">${f.sub}</td></tr>`:`<tr>${f.map((v,i)=>`<td class="${cab[i]?.n?'r':''}">${cab[i]?.m&&v!==''?money(v):esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cab.length}" class="muted">Sin datos para los filtros elegidos.</td></tr>`}</tbody>${pie}</table>`;
@@ -1156,7 +1156,7 @@ const r5=art=>cargando(async()=>{const [d,h]=rango(),b=+$('#rB').value||null;
 
 }
 
-/* ================= AVELLIX · DUEÑO: supermercados clientes ================= */
+/* ================= VYNTARA · DUEÑO: supermercados clientes ================= */
 V.empresas=async()=>{if(!yo.dueno)return ir('bandeja');
   const [{data:es,error},{data:us}]=await Promise.all([sb.from('empresas').select('*').order('id'),sb.from('perfiles').select('id,nombre,rol,empresa_id,bodega_id,dueno')]);if(error)return err(error);
   const n=id=>(us||[]).filter(u=>u.empresa_id===id&&u.rol!=='pendiente').length,pe=id=>(us||[]).filter(u=>u.empresa_id===id&&u.rol==='pendiente').length;
