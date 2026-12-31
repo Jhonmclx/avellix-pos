@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VYNTARA POS · Caja</title>
-<meta name="claude:search" content="Caja registradora de VYNTARA POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
+<title>AVELLIX POS · Caja</title>
+<meta name="claude:search" content="Caja registradora de AVELLIX POS al estilo de los POS de escritorio: ventana de acceso con estrella, menú superior, pantalla de facturación con casilla de código, grilla de artículos, panel oscuro de atajos y visor con total grande. Para cajeros de supermercado: pago mixto con teclas, pedidos de vendedores y caja con resolución DIAN.">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=22">
-<link rel="stylesheet" href="login.css?v=22">
+<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="login.css?v=23">
 <style>
 /* VOICE: POS de escritorio, como Starlap POS, más nítido
    IDEA: la ventana de Windows del POS — barra de título, menú, facturación, barra de estado
@@ -161,7 +161,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14e8a0"/><stop offset=".5" stop-color="#0a8cff"/><stop offset="1" stop-color="#4a1fd6"/></linearGradient><symbol id="avx" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="24" fill="url(#gav)"/><path d="M27 3h46c13 0 24 11 24 24v6C68 26 38 30 3 44V27C3 14 14 3 27 3z" fill="#fff" opacity=".14"/><path d="M24 81 50 19 76 81" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff"><rect x="34" y="52" width="4" height="15" rx="1"/><rect x="41" y="52" width="2.5" height="15" rx="1"/><rect x="46.5" y="52" width="5" height="15" rx="1"/><rect x="54.5" y="52" width="2.5" height="15" rx="1"/><rect x="60" y="52" width="4" height="15" rx="1"/></g><rect x="14" y="57.5" width="72" height="4" rx="2" fill="#ffd21f"/></symbol></defs></svg>
 <section id="login" class="lgS" hidden>
   <div class="lgC">
-    <div class="lgL"><svg aria-hidden="true"><use href="#avx"/></svg><b>VYNTARA</b><small>P.O.S. · Caja</small></div>
+    <div class="lgL"><svg aria-hidden="true"><use href="#avx"/></svg><b>AVELLIX</b><small>P.O.S. · Caja</small></div>
     <h1>Iniciar sesión</h1>
     <form id="fLogin">
       <label>Correo electrónico *<input id="lEmail" type="email" required autocomplete="username"></label>
@@ -175,7 +175,7 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
   </div>
 </section>
 <div id="app" hidden>
-  <div id="wt"><svg aria-hidden="true"><use href="#avx"/></svg><span>VYNTARA · Caja registradora</span><button id="bMenu" title="Menú principal (Ctrl+M)">☰ Menú</button><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
+  <div id="wt"><svg aria-hidden="true"><use href="#avx"/></svg><span>AVELLIX · Caja registradora</span><button id="bMenu" title="Menú principal (Ctrl+M)">☰ Menú</button><span class="sp">Sede <select id="selBod"></select><span id="who"></span><button class="btn s" id="salir">Salir</button></span></div>
   <nav id="nav">
     <div class="m"><button>Inventario</button><div class="dd"><a href="admin.html#productos">Administrar inventario</a><a href="admin.html#existencias">Ajustes de inventario</a><a href="admin.html#etiquetas">Etiquetas de precio</a><button data-v="precios">Consulta de precio<span class=k>Ctrl+C</span></button><button id="mSal">Salir</button></div></div>
     <div class="m"><button>Pedidos</button><div class="dd"><button id="mPed">Elaborar pedido<span class="k">F6</span></button><button id="mCar">Cargar pedido a la factura<span class="k">Ctrl+P</span></button><a href="admin.html#pedidos">Lista de pedidos</a></div></div>
@@ -189,13 +189,13 @@ main{min-height:0;overflow:auto;padding:10px 14px 10px 0}
     <div class="m adm"><button>Configuración</button><div class="dd"><a href="admin.html#terceros">Terceros</a><a href="admin.html#usuarios">Usuarios</a><a href="admin.html#bodegas">Bodegas</a><a href="admin.html#vendedores">Vendedores</a><a href="admin.html#categorias">Categorías de productos</a><a href="admin.html#cajas">Cajas</a><a href="admin.html#medios">Medios de pago</a><a href="admin.html#tarifas">Tarifas</a><a href="admin.html#retenciones">Retenciones y deducciones</a><a href="admin.html#config">Parámetros</a></div></div>
     <div class="m"><button>Ventana</button><div class="dd"><a href="admin.html">Administración (web)</a><button data-tema="negro">Ventanas en negro</button><button data-tema="rojo">Ventanas en rojo vino</button><button data-tema="azul">Ventanas en azul</button><button id="mFull">Pantalla completa<span class="k">F11</span></button></div></div>
   </nav>
-  <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#avx"/></svg><div>VYNTARA</div><small>PUNTO DE VENTA</small></div><main id="main"></main></div>
+  <div id="body"><div id="logo"><svg aria-hidden="true"><use href="#avx"/></svg><div>AVELLIX</div><small>PUNTO DE VENTA</small></div><main id="main"></main></div>
   <div id="status"><span id="stE"></span><span id="stM"></span><span id="stC"></span><span id="stU"></span><span id="stS"></span><span id="stB"></span><span id="net"></span><span id="stP"></span><span id="stF"></span></div>
 </div>
-<div id="modal"><div class="card"><div class="mh"><span id="mT">VYNTARA POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
+<div id="modal"><div class="card"><div class="mh"><span id="mT">AVELLIX POS</span><button id="mX" aria-label="Cerrar">×</button></div><div id="mIn"><div id="mBody"></div></div></div></div>
 <div id="toast"></div>
 <div id="ticket" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>
